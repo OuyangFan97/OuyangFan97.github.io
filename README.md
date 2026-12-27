@@ -1,4 +1,4 @@
-# 学者个人主页（Bento 便当盒风格 · 数据与外观分离）
+# 学者个人主页（al-folio 经典学术风 · 数据与外观分离）
 
 本网站采用**纯静态零构建架构**，无需安装 Node/Ruby/Jekyll/Hugo 即可本地预览和发布到 GitHub Pages。
 
@@ -7,7 +7,7 @@
 - **一键深浅色切换**：自动跟随系统偏好并记住访客手动选择，首屏无闪烁
 - **全站 `Ctrl+K` 快捷搜索**：支持键盘上下键跨论文、数据集、代码、课程与资料快速检索
 - **论文交互**：支持分类/关键词筛选、摘要折叠展开、BibTeX 展开与一键复制
-- **数据与外观彻底解耦**：日常维护只需修改 `data/` 下的内容文件和上传附件到 `files/`；未来更换视觉皮肤只需替换 `assets/css/theme-bento.css`
+- **数据与外观彻底解耦**：日常维护只需修改 `data/` 下的内容文件和上传附件到 `files/`；默认使用高还原 `al-folio` 皮肤（`assets/css/theme-alfolio.css`），同时保留了 `theme-bento.css` 供随时切换
 
 ---
 
@@ -33,8 +33,9 @@ Website/
 │   └── resources/              # 放自整理的资料 PDF、数据变量字典
 └── assets/                     # 样式与渲染脚本（未来换皮肤只换 theme-*.css）
     ├── css/
-    │   ├── theme-bento.css     # Bento 风格浅色/深色主题变量
-    │   └── base.css            # 响应式布局与组件样式
+    │   ├── theme-alfolio.css   # al-folio 经典学术风浅色（紫）/ 深色（青）主题变量
+    │   ├── theme-bento.css     # 保留的 Bento 风格主题变量
+    │   └── base.css            # al-folio 响应式排版与组件样式
     └── js/
         └── app.js              # 渲染与交互引擎
 ```

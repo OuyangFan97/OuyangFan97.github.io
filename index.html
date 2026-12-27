@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academic Homepage</title>
   <meta name="description" content="Academic personal website: Research, Teaching, Data, Code, Resources, and CV." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b509ac'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EA%3C/text%3E%3C/svg%3E" />
 
-  <!-- 首屏无闪烁深浅色初始化 -->
+  <!-- 首屏无闪烁深浅色初始化（默认浅色，保留访客切换记录） -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem("academic-site-theme");
-        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+        document.documentElement.setAttribute("data-theme", saved || "light");
       } catch (_e) {
         document.documentElement.setAttribute("data-theme", "light");
       }
     })();
   </script>
 
-  <!-- 主题皮肤层：未来换风格只需替换这一行 CSS 文件 -->
-  <link rel="stylesheet" href="assets/css/theme-bento.css" />
+  <!-- 主题皮肤层：当前为 al-folio 经典学术风；也可换回 theme-bento.css -->
+  <link rel="stylesheet" href="assets/css/theme-alfolio.css" />
   <!-- 通用布局与组件层 -->
   <link rel="stylesheet" href="assets/css/base.css" />
 </head>

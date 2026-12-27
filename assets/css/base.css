@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Base Layout & Components (Clean, Calm, High-Readability Bento)
+   al-folio Academic Layout & Components
+   Clean narrow 860px editorial column, left-text/right-photo profile,
+   news date table, left-badge bibliography with outlined ABS/BIB/PDF buttons.
    ========================================================================== */
 
 *,
@@ -18,6 +20,7 @@ body {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
+  font-weight: 400;
   line-height: 1.65;
   min-height: 100vh;
   display: flex;
@@ -50,24 +53,24 @@ button {
 
 .container {
   width: 100%;
-  max-width: 1000px;
+  max-width: 880px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/* ================= Slim Sticky Top Header ================= */
+/* ================= Top Navbar (Signature al-folio Minimal) ================= */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
   background: var(--surface-nav);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .nav-shell {
-  height: 60px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -76,28 +79,27 @@ button {
 
 .brand-btn {
   display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 0.98rem;
-  letter-spacing: -0.02em;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 1.08rem;
+  letter-spacing: -0.015em;
   color: var(--text);
   white-space: nowrap;
 }
 
-.brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--accent-on-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
+.brand-first {
   font-weight: 700;
-  flex-shrink: 0;
+}
+
+.brand-rest {
+  font-weight: 300;
+  color: var(--text-secondary);
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .nav-links {
@@ -107,67 +109,36 @@ button {
 }
 
 .nav-link {
-  padding: 6px 11px;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-muted);
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-secondary);
   white-space: nowrap;
-  transition: background-color 140ms ease, color 140ms ease;
+  border-radius: var(--radius-sm);
 }
 
 .nav-link:hover {
-  color: var(--text);
-  background: var(--surface-subtle);
+  color: var(--accent-text);
 }
 
 .nav-link.is-active {
   color: var(--accent-text);
-  background: var(--accent-soft);
   font-weight: 600;
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.search-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.search-trigger:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.kbd {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 1px 5px;
-  border-radius: 5px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  color: var(--text-muted);
+  gap: 4px;
+  margin-left: 8px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
 }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
@@ -175,8 +146,8 @@ button {
 }
 
 .icon-btn:hover {
-  border-color: var(--border-strong);
   color: var(--accent-text);
+  background: var(--surface-subtle);
 }
 
 .mobile-menu-btn {
@@ -192,485 +163,433 @@ button {
 .mobile-drawer.is-open {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 /* ================= Main Content Shell ================= */
 .site-main {
   flex: 1;
-  padding: 28px 0 64px;
+  padding: 40px 0 68px;
 }
 
-/* ================= Core Card Primitive ================= */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 26px 28px;
+/* ================= al-folio Homepage (About) ================= */
+.af-about-header {
+  margin-bottom: 24px;
 }
 
-.card-interactive {
-  cursor: pointer;
+.af-name {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
-.card-interactive:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
+.af-name-first {
+  font-weight: 700;
 }
 
-/* ================= Homepage Layout (3 Calm Tiers) ================= */
-.home-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.af-name-rest {
+  font-weight: 300;
 }
 
-/* Tier 1: Unified Hero Card */
-.hero-card {
-  padding: 30px 32px;
+.af-name-cn {
+  font-size: 1.25rem;
+  font-weight: 300;
+  color: var(--text-muted);
+  margin-left: 10px;
 }
 
-.hero-split {
+.af-subtitle {
+  margin: 8px 0 0;
+  font-size: 0.96rem;
+  color: var(--text-secondary);
+}
+
+.af-subtitle a,
+.af-subtitle .af-accent {
+  color: var(--accent-text);
+}
+
+/* Classic al-folio Left Bio + Right Portrait */
+.af-profile-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 36px;
   align-items: start;
+  margin-bottom: 42px;
 }
 
-.hero-main {
+.af-bio {
+  font-size: 0.965rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.af-bio p {
+  margin: 0 0 14px;
+}
+
+.af-bio p:last-child {
+  margin-bottom: 0;
+}
+
+.af-interests {
+  margin-top: 16px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.af-interests strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.af-portrait-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
-.hero-top {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.avatar-wrap {
-  width: 76px;
-  height: 76px;
-  border-radius: 18px;
+.af-avatar-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-card);
+  overflow: hidden;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  overflow: hidden;
-  flex-shrink: 0;
+  box-shadow: var(--shadow-photo);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.avatar-img {
+.af-avatar-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.avatar-fallback {
-  font-family: var(--font-heading);
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--accent-text);
-  letter-spacing: 0.03em;
-}
-
-.hero-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-
-.hero-cn {
-  font-weight: 400;
-  font-size: 1.05rem;
-  color: var(--text-muted);
-  margin-left: 8px;
-}
-
-.hero-role {
-  margin-top: 4px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--accent-text);
-}
-
-.hero-meta {
-  margin-top: 2px;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-.bio-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-}
-
-.bio-stack p {
-  margin: 0;
-}
-
-.interest-line {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-.interest-line strong {
-  color: var(--text-secondary);
-  font-weight: 600;
-  margin-right: 6px;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  padding-top: 4px;
-}
-
-.social-links-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
-.social-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  transition: color 140ms ease;
-}
-
-.social-link:hover {
-  color: var(--accent-text);
-}
-
-/* Hero Right Column: Quiet Recent News */
-.hero-aside {
-  padding-left: 28px;
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.aside-heading {
-  font-size: 0.75rem;
-  font-weight: 700;
+.af-avatar-fallback {
+  font-size: 2.5rem;
+  font-weight: 300;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.af-more-info {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
-.news-feed {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.af-more-info p {
+  margin: 0;
 }
 
-.news-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+/* Section Heading (al-folio lowercase / clean h2) */
+.af-section {
+  margin-top: 40px;
 }
 
-.news-date {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.news-text {
-  font-size: 0.835rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-/* Tier 2: Featured Research Card (Full Width, Uncramped) */
-.section-head {
+.af-section-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
-.section-title {
+.af-h2 {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.42rem;
+  font-weight: 400;
   letter-spacing: -0.015em;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  color: var(--text);
 }
 
-.section-count {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.section-more {
-  font-size: 0.82rem;
-  font-weight: 600;
+.af-more-link {
+  font-size: 0.85rem;
   color: var(--accent-text);
   white-space: nowrap;
 }
 
-.section-more:hover {
+.af-more-link:hover {
   text-decoration: underline;
 }
 
-.featured-paper-list {
-  display: flex;
-  flex-direction: column;
+/* News Table (Iconic al-folio compact 2-column list) */
+.af-news-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.featured-paper-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 0;
-  border-top: 1px solid var(--border);
+.af-news-table tr {
+  border-bottom: 1px solid var(--border);
 }
 
-.featured-paper-row:first-child {
-  padding-top: 4px;
-  border-top: none;
+.af-news-table tr:last-child {
+  border-bottom: none;
 }
 
-.featured-paper-row:last-child {
-  padding-bottom: 0;
-}
-
-.featured-paper-title {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 650;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.featured-paper-meta {
-  margin-top: 4px;
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.featured-paper-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-/* Tier 3: Symmetrical 2x2 Bento Section Cards */
-.bento-2x2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.portal-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 22px 24px;
-}
-
-.portal-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.portal-item {
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.portal-item:first-child {
-  padding-top: 2px;
-  border-top: none;
-}
-
-.portal-item:last-child {
-  padding-bottom: 0;
-}
-
-.portal-item-title {
-  font-size: 0.9rem;
+.af-news-table th {
+  width: 112px;
+  padding: 9px 16px 9px 0;
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--text);
-  line-height: 1.4;
-}
-
-.portal-item-meta {
-  margin-top: 2px;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
   color: var(--text-muted);
-}
-
-/* ================= Badges, Chips & Buttons ================= */
-.kicker {
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: var(--radius-pill);
-  font-size: 0.74rem;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-.badge-subtle {
-  background: var(--surface-subtle);
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  padding: 3px 9px;
-  border-radius: var(--radius-sm);
-  font-size: 0.76rem;
-  background: var(--surface-subtle);
-  color: var(--text-secondary);
-}
-
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-secondary);
   white-space: nowrap;
 }
 
-.btn:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-subtle);
+.af-news-table td {
+  padding: 9px 0;
+  vertical-align: top;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* ================= Bibliography / Publications (Signature al-folio) ================= */
+.af-bib-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.af-bib-item {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.af-bib-item:first-child {
+  padding-top: 6px;
+}
+
+.af-bib-item:last-child {
+  border-bottom: none;
+}
+
+.af-bib-abbr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.af-venue-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 100%;
+}
+
+.af-venue-year {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.af-bib-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--text);
 }
 
-.btn-primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: var(--accent-on-primary);
+.af-bib-authors {
+  margin-top: 4px;
+  font-size: 0.89rem;
+  color: var(--text-secondary);
 }
 
-.btn-primary:hover {
-  background: var(--accent-hover);
-  color: var(--accent-on-primary);
-  border-color: transparent;
+.af-bib-venue {
+  margin-top: 2px;
+  font-size: 0.87rem;
+  font-style: italic;
+  color: var(--text-muted);
 }
 
-.btn-accent-soft {
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--accent-text);
+.af-bib-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
 }
 
-.btn-accent-soft:hover {
-  background: var(--accent-soft);
+/* Iconic al-folio Outlined Uppercase Buttons (ABS / BIB / PDF / CODE / DATA) */
+.af-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.af-btn:hover,
+.af-btn.is-active {
   border-color: var(--accent);
   color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
-.btn-sm {
-  padding: 4px 10px;
-  font-size: 0.78rem;
+.af-btn-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on-primary);
+  text-transform: none;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+}
+
+.af-btn-solid:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-on-primary);
+}
+
+.af-btn-regular {
+  text-transform: none;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+/* Iconic al-folio Dashed-Border Abstract & BibTeX Hidden Drawers */
+.af-drawer {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-sm);
-}
-
-.card-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
-}
-
-.card-title-lg {
-  font-size: 1.12rem;
-}
-
-.card-desc {
-  margin: 0;
+  background: var(--surface-subtle);
   font-size: 0.875rem;
-  color: var(--text-muted);
-  line-height: 1.65;
+  line-height: 1.68;
+  color: var(--text-secondary);
 }
 
-.card-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+.bibtex-wrap {
+  position: relative;
 }
 
-.text-accent {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.text-muted {
-  color: var(--text-muted);
-}
-
-.font-mono {
+.bibtex-pre {
+  margin: 0;
   font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.58;
+  overflow-x: auto;
+  color: var(--text);
+  padding-right: 76px;
+}
+
+.copy-bib-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+/* ================= Homepage Quick Directory (Minimal 2x2 Index) ================= */
+.af-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.af-explore-block {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.af-explore-block:hover .af-explore-title {
+  color: var(--accent-text);
+}
+
+.af-explore-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.af-explore-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.af-explore-count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-text);
+}
+
+.af-explore-sub {
+  margin-top: 5px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ================= Homepage Bottom Social Icons (Signature al-folio) ================= */
+.af-social-block {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.af-social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.af-social-icon-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+.af-social-icon-link svg {
+  width: 26px;
+  height: 26px;
+}
+
+.af-social-icon-link:hover {
+  color: var(--accent-text);
+}
+
+.af-contact-note {
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 /* ================= Subpage Header & Filter Toolbar ================= */
@@ -680,23 +599,24 @@ button {
   align-items: flex-end;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .page-title {
-  margin: 4px 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
-  font-weight: 750;
-  letter-spacing: -0.025em;
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .page-subtitle {
   margin: 6px 0 0;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
-  max-width: 660px;
+  max-width: 650px;
 }
 
 .toolbar {
@@ -705,7 +625,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .filter-pills {
@@ -715,37 +635,36 @@ button {
 }
 
 .filter-pill {
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
+  padding: 4px 11px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: transparent;
   color: var(--text-muted);
   font-size: 0.8rem;
-  font-weight: 500;
 }
 
 .filter-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .filter-pill.is-active {
   background: var(--accent);
-  border-color: transparent;
+  border-color: var(--accent);
   color: var(--accent-on-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .filter-input-wrap {
   position: relative;
-  min-width: 220px;
-  flex: 0 1 280px;
+  min-width: 210px;
+  flex: 0 1 260px;
 }
 
 .filter-input {
   width: 100%;
-  padding: 7px 12px 7px 34px;
-  border-radius: var(--radius-md);
+  padding: 6px 10px 6px 32px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 0.84rem;
@@ -758,18 +677,31 @@ button {
 
 .filter-input-icon {
   position: absolute;
-  left: 11px;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
   pointer-events: none;
 }
 
-/* ================= Subpage Grids & Lists ================= */
+/* ================= Cards for Data / Code / Teaching / Resources / CV ================= */
+.af-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+}
+
+.af-card-hover:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
 .stack-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .grid-2 {
@@ -782,109 +714,174 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
-/* Paper Abstract / BibTeX Drawer */
-.paper-drawer {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  line-height: 1.68;
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-.bibtex-wrap {
-  position: relative;
-}
-
-.bibtex-pre {
+.card-title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.6;
-  overflow-x: auto;
-  color: var(--text);
-  padding-right: 84px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.38;
 }
 
-.copy-bib-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+.card-desc {
+  margin: 6px 0 0;
+  font-size: 0.89rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
 }
 
-/* Metadata Row (Data cards — subtle, no heavy nested boxes) */
 .meta-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  padding-top: 12px;
+  gap: 6px 18px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 .meta-strip strong {
-  color: var(--text-secondary);
+  color: var(--text);
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 500;
   margin-left: 4px;
 }
 
-/* CV Timeline */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.text-accent {
+  color: var(--accent-text);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ================= al-folio CV Cards (Left Time Badge + Right Detail) ================= */
 .cv-section-title {
   margin: 0 0 14px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .cv-items {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
 .cv-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
   gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  align-items: start;
+}
+
+.cv-row:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.cv-row:last-child {
+  padding-bottom: 0;
+}
+
+.cv-period-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .cv-role {
-  font-weight: 650;
-  color: var(--text);
+  font-weight: 600;
   font-size: 0.94rem;
+  color: var(--text);
 }
 
 .cv-org {
+  font-weight: 400;
   color: var(--text-secondary);
-  font-size: 0.9rem;
 }
 
 .cv-detail {
-  margin-top: 3px;
+  margin-top: 4px;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  font-size: 0.84rem;
 }
 
-.cv-period {
-  font-family: var(--font-mono);
+/* Resources Editorial Post List (al-folio blog/notes style) */
+.af-resource-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.af-resource-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.af-resource-item:first-child {
+  padding-top: 4px;
+}
+
+.af-resource-item:last-child {
+  border-bottom: none;
+}
+
+.af-resource-meta {
   font-size: 0.8rem;
   color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.af-resource-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .empty-state {
   text-align: center;
-  padding: 40px 20px;
+  padding: 36px 16px;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
@@ -898,9 +895,9 @@ button {
   align-items: flex-start;
   justify-content: center;
   padding: 12vh 16px 24px;
-  background: rgba(2, 6, 23, 0.5);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .modal-backdrop.is-open {
@@ -909,7 +906,7 @@ button {
 
 .search-box {
   width: 100%;
-  max-width: 580px;
+  max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
@@ -921,7 +918,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -933,20 +930,30 @@ button {
   font-size: 0.94rem;
 }
 
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
 .search-results {
   max-height: 360px;
   overflow-y: auto;
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .search-item {
   width: 100%;
   text-align: left;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -963,8 +970,8 @@ button {
 }
 
 .search-item-title {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 500;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -985,7 +992,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border);
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -997,13 +1004,12 @@ button {
   right: 20px;
   bottom: 20px;
   z-index: 70;
-  padding: 9px 15px;
-  border-radius: var(--radius-md);
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-modal);
-  font-size: 0.83rem;
-  font-weight: 500;
+  font-size: 0.82rem;
   color: var(--text);
   opacity: 0;
   transform: translateY(8px);
@@ -1016,11 +1022,11 @@ button {
   transform: translateY(0);
 }
 
-/* ================= Footer ================= */
+/* ================= Footer (Signature al-folio Minimal) ================= */
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: 20px 0;
-  font-size: 0.8rem;
+  padding: 18px 0;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
@@ -1033,23 +1039,6 @@ button {
 }
 
 /* ================= Responsive ================= */
-@media (max-width: 860px) {
-  .hero-split {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-  .hero-aside {
-    padding-left: 0;
-    padding-top: 18px;
-    border-left: none;
-    border-top: 1px solid var(--border);
-  }
-  .featured-paper-row {
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-
 @media (max-width: 768px) {
   .nav-links {
     display: none;
@@ -1057,18 +1046,25 @@ button {
   .mobile-menu-btn {
     display: inline-flex;
   }
-  .search-trigger .kbd,
-  .search-trigger .search-label {
-    display: none;
+  .af-profile-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
-  .search-trigger {
-    width: 34px;
-    padding: 0;
-    justify-content: center;
+  .af-portrait-col {
+    order: -1;
+    max-width: 180px;
   }
-  .bento-2x2,
+  .af-bib-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .af-explore-grid,
   .grid-2 {
     grid-template-columns: 1fr;
+  }
+  .cv-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }
 
@@ -1076,19 +1072,8 @@ button {
   .container {
     padding: 0 16px;
   }
-  .card,
-  .hero-card,
-  .portal-card {
-    padding: 20px;
-  }
-  .hero-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .cv-row {
-    flex-direction: column;
-    gap: 2px;
+  .site-main {
+    padding: 28px 0 48px;
   }
 }
 
@@ -1104,7 +1089,7 @@ button {
     background: #ffffff !important;
     color: #000000 !important;
   }
-  .card {
+  .af-card {
     box-shadow: none !important;
     border: 1px solid #d4d4d8 !important;
     break-inside: avoid;
