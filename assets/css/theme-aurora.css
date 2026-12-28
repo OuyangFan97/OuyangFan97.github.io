@@ -1,56 +1,58 @@
 /* ==========================================================================
-   Theme 03: Cosmic Aurora & Warm Paper (深邃宇宙夜空 / 护眼暖羊皮浅色)
+   Theme 03: Cosmic Night & Daylight Observatory
+   深色 = 深邃宇宙夜空 | 浅色 = 护眼晨曦天文台（旋转星盘 + 晨曦极光 + 水晶磨砂）
    保留 theme-alfolio.css 与 theme-bento.css，随时可自由切换。
    ========================================================================== */
 
 :root {
-  /* Light Mode — Warm Alabaster Paper & Observatory Slate (低眩光护眼浅色) */
-  --bg: #e9e5dc;
-  --surface: rgba(244, 241, 234, 0.86);
-  --surface-solid: #f2eee6;
-  --surface-subtle: rgba(226, 220, 208, 0.72);
-  --surface-nav: rgba(238, 234, 225, 0.86);
-  --border: rgba(38, 49, 66, 0.12);
-  --border-strong: rgba(38, 49, 66, 0.24);
-  --inner-highlight: rgba(255, 252, 245, 0.72);
+  /* Light Mode — Eye-Friendly Dawn Observatory & Frosted Crystal (护眼不刺眼，同时极具层次与光感) */
+  --bg: #dfe6ec;
+  --surface: rgba(245, 247, 249, 0.66);
+  --surface-solid: #eef2f5;
+  --surface-subtle: rgba(226, 234, 241, 0.62);
+  --surface-nav: rgba(240, 244, 248, 0.74);
+  --border: rgba(30, 58, 108, 0.14);
+  --border-strong: rgba(30, 58, 108, 0.28);
+  --inner-highlight: rgba(255, 255, 255, 0.82);
 
-  --text: #1e2430;
-  --text-secondary: #3c4657;
-  --text-muted: #636d7e;
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #526277;
 
-  /* Calm Scholarly Daylight Accents (Prussian Blue + Deep Teal) */
-  --accent: #274c77;
-  --accent-2: #0f766e;
-  --accent-3: #6c5286;
-  --accent-soft: rgba(39, 76, 119, 0.11);
-  --accent-text: #1f446e;
-  --accent-on-primary: #f8f6f1;
+  /* Rich Jewel-Tone Daylight Prismatic Accents (Sapphire -> Emerald Teal -> Twilight Violet) */
+  --accent: #1d4ed8;
+  --accent-2: #0d9488;
+  --accent-3: #7c3aed;
+  --accent-soft: rgba(29, 78, 216, 0.11);
+  --accent-text: #1e40af;
+  --accent-on-primary: #ffffff;
 
-  --spot-fill: rgba(39, 76, 119, 0.08);
-  --spot-border: rgba(39, 76, 119, 0.58);
-  --spot-border-2: rgba(15, 118, 110, 0.48);
+  /* Vivid Prismatic Spotlight Glow on Frosted Crystal Cards */
+  --spot-fill: rgba(29, 78, 216, 0.13);
+  --spot-border: rgba(29, 78, 216, 0.88);
+  --spot-border-2: rgba(13, 148, 136, 0.78);
 
-  /* Soft Warm Daylight Mist Orbs (gentle, non-glaring) */
-  --orb-1: rgba(39, 76, 119, 0.10);
-  --orb-2: rgba(15, 118, 110, 0.09);
-  --orb-3: rgba(180, 140, 82, 0.11);
+  /* Flowing Daylight Aurora Orbs (Glacier Blue + Jade Mint + Champagne Violet) */
+  --orb-1: rgba(37, 99, 235, 0.22);
+  --orb-2: rgba(13, 148, 136, 0.20);
+  --orb-3: rgba(139, 92, 246, 0.16);
 
-  /* High-Contrast Node Palette (Light Mode) */
-  --node-field: #1e4e8c;
-  --node-paper: #6b3fa0;
+  /* High-Contrast Jewel Node Palette (Light Mode) */
+  --node-field: #1d4ed8;
+  --node-paper: #6d28d9;
   --node-data: #0f766e;
   --node-code: #b45309;
-  --node-resource: #b91c48;
+  --node-resource: #be123c;
 
   --radius-card: 20px;
   --radius-md: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 3px 16px rgba(30, 36, 48, 0.05), 0 1px 2px rgba(30, 36, 48, 0.04);
-  --shadow-card-hover: 0 14px 34px rgba(30, 36, 48, 0.09);
-  --shadow-nav: 0 8px 28px rgba(30, 36, 48, 0.08);
-  --shadow-modal: 0 24px 64px rgba(30, 36, 48, 0.20);
+  --shadow-card: 0 6px 24px rgba(15, 30, 60, 0.065), 0 1px 2px rgba(15, 30, 60, 0.04);
+  --shadow-card-hover: 0 16px 40px rgba(29, 78, 216, 0.13);
+  --shadow-nav: 0 10px 32px rgba(15, 30, 60, 0.10);
+  --shadow-modal: 0 28px 68px rgba(15, 30, 60, 0.22);
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -115,11 +117,13 @@ html[data-theme="dark"] body {
   background-attachment: fixed;
 }
 
-/* Gentle Warm Paper Gradient in Light Mode (Zero Glare) */
+/* Eye-Friendly Dawn Observatory Sky Gradient in Light Mode (Soft Misty Horizon, Zero Stark White) */
 html[data-theme="light"] body {
   background-image:
-    radial-gradient(ellipse 80% 55% at 15% 0%, rgba(214, 206, 190, 0.45), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 90% 100%, rgba(196, 207, 205, 0.35), transparent 60%);
+    radial-gradient(ellipse 85% 58% at 15% -5%, rgba(147, 197, 253, 0.34), transparent 62%),
+    radial-gradient(ellipse 75% 52% at 88% 12%, rgba(153, 246, 228, 0.30), transparent 58%),
+    radial-gradient(ellipse 70% 50% at 52% 100%, rgba(221, 214, 254, 0.28), transparent 60%),
+    linear-gradient(135deg, #dce4ec 0%, #e4e6e2 48%, #d7e3e4 100%);
   background-attachment: fixed;
 }
 
@@ -134,7 +138,7 @@ html[data-theme="light"] body {
   z-index: 9999;
 }
 
-/* Flowing Cosmic Nebula / Daylight Mist Orbs */
+/* Flowing Cosmic Nebula / Dawn Aurora Orbs */
 .aurora-bg {
   position: fixed;
   inset: 0;
@@ -146,7 +150,7 @@ html[data-theme="light"] body {
 .aurora-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(110px);
+  filter: blur(105px);
   will-change: transform;
 }
 

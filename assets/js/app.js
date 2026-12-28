@@ -1661,32 +1661,170 @@
           }
         }
       } else {
-        // Light Mode — Calm Warm Paper Observatory Dust & Subtle Slate-Teal Constellation
+        // Light Mode — Daylight Celestial Observatory (Rotating Astrolabe + Prism Dust + Shooting Light)
+        const lightTints = [
+          [29, 78, 216],   // sapphire blue
+          [13, 148, 136],  // jade teal
+          [109, 40, 217],  // twilight violet
+          [180, 120, 32]   // observatory brass gold
+        ];
+
+        // 1. Subtle diagonal sunlit prism mist band
+        ctx.save();
+        const dawnGrad = ctx.createLinearGradient(0, h * 0.08, w, h * 0.9);
+        dawnGrad.addColorStop(0, "rgba(37, 99, 235, 0.00)");
+        dawnGrad.addColorStop(0.35, "rgba(37, 99, 235, 0.06)");
+        dawnGrad.addColorStop(0.55, "rgba(13, 148, 136, 0.07)");
+        dawnGrad.addColorStop(0.78, "rgba(124, 58, 237, 0.05)");
+        dawnGrad.addColorStop(1, "rgba(217, 119, 6, 0.00)");
+        ctx.fillStyle = dawnGrad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+
+        // 2. Precision Rotating Celestial Astrolabe Orbital Rings (3D Mouse Parallax)
+        const cx = w * 0.74 - pointer.sx * 26;
+        const cy = h * 0.28 - pointer.sy * 20;
+        const baseR = Math.min(w, h) * 0.28;
+        const rot = REDUCED_MOTION ? 0.4 : frame * 0.0014;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Outer compass tick ring
+        const outerR = baseR * 1.48;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Fine astronomical degree ticks on outer ring
+        ctx.save();
+        ctx.rotate(rot * 0.45);
+        for (let deg = 0; deg < 72; deg++) {
+          const a = (deg / 72) * Math.PI * 2;
+          const major = deg % 6 === 0;
+          const r1 = outerR - (major ? 7 : 3.5);
+          const r2 = outerR + (major ? 3 : 0);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          ctx.strokeStyle = major ? "rgba(180, 120, 32, 0.34)" : "rgba(29, 78, 216, 0.15)";
+          ctx.lineWidth = major ? 1.2 : 0.8;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Tilted dashed ecliptic ellipse + orbiting star marker
+        ctx.save();
+        ctx.rotate(-0.36 + rot * 0.22);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, baseR * 1.28, baseR * 0.52, 0, 0, Math.PI * 2);
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = "rgba(13, 148, 136, 0.26)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const orbA1 = rot * 2.1;
+        const ox1 = Math.cos(orbA1) * baseR * 1.28;
+        const oy1 = Math.sin(orbA1) * baseR * 0.52;
+        ctx.beginPath();
+        ctx.arc(ox1, oy1, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(13, 148, 136, 0.18)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ox1, oy1, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(13, 148, 136, 0.85)";
+        ctx.fill();
+        ctx.restore();
+
+        // Inner counter-rotating orbit ring + sapphire & brass orbiting nodes
+        const innerR = baseR * 0.82;
+        ctx.beginPath();
+        ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(109, 40, 217, 0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const orbA2 = -rot * 1.6 + 1.1;
+        const ox2 = Math.cos(orbA2) * innerR;
+        const oy2 = Math.sin(orbA2) * innerR;
+        ctx.beginPath();
+        ctx.arc(ox2, oy2, 9, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(29, 78, 216, 0.16)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ox2, oy2, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(29, 78, 216, 0.88)";
+        ctx.fill();
+        drawStarGlint(ox2, oy2, 9, "rgba(29, 78, 216, 0.42)");
+
+        // Secondary tilted brass orbital arc (bottom-left counterpoint)
+        ctx.restore();
+        ctx.save();
+        ctx.translate(w * 0.14 - pointer.sx * 16, h * 0.78 - pointer.sy * 12);
+        ctx.rotate(0.45 - rot * 0.18);
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 0.92, -0.6, 2.5);
+        ctx.strokeStyle = "rgba(180, 120, 32, 0.22)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, baseR * 0.62, 0.2, 3.8);
+        ctx.setLineDash([3, 7]);
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Multi-layer shimmering daylight prism star-dust (150 subtle crystal stars)
+        for (let i = 0; i < 110; i++) {
+          const s = deepStars[i];
+          if (!REDUCED_MOTION) {
+            s.x = wrap(s.x + s.vx * 0.8);
+            s.y = wrap(s.y + s.vy * 0.8);
+          }
+          const px = s.x * w - pointer.sx * 16 * s.depth;
+          const py = s.y * h - pointer.sy * 12 * s.depth;
+          const twinkle = REDUCED_MOTION ? 1 : 0.6 + 0.4 * Math.sin(frame * s.twinkleSpeed + s.phase);
+          const [r, g, b] = lightTints[i % lightTints.length];
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * 1.05, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.18 * twinkle})`;
+          ctx.fill();
+        }
+
+        for (let i = 0; i < midStars.length; i++) {
+          const s = midStars[i];
+          if (!REDUCED_MOTION) {
+            s.x = wrap(s.x + s.vx * 0.75);
+            s.y = wrap(s.y + s.vy * 0.75);
+          }
+          const px = s.x * w - pointer.sx * 22 * s.depth;
+          const py = s.y * h - pointer.sy * 16 * s.depth;
+          const twinkle = REDUCED_MOTION ? 1 : 0.65 + 0.35 * Math.sin(frame * s.twinkleSpeed + s.phase);
+          const [r, g, b] = lightTints[i % lightTints.length];
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.30 * twinkle})`;
+          ctx.fill();
+          if (s.sparkle && twinkle > 0.88) {
+            drawStarGlint(px, py, s.r * 3.8, `rgba(${r}, ${g}, ${b}, ${0.38 * twinkle})`);
+          }
+        }
+
+        // 4. Foreground prism constellation web + magnetic cursor threads
         const lightProjected = [];
         for (let i = 0; i < anchorStars.length; i++) {
           const s = anchorStars[i];
           if (!REDUCED_MOTION) {
-            s.x = wrap(s.x + s.vx * 0.65);
-            s.y = wrap(s.y + s.vy * 0.65);
+            s.x = wrap(s.x + s.vx * 0.85);
+            s.y = wrap(s.y + s.vy * 0.85);
           }
-          const px = s.x * w - pointer.sx * 18;
-          const py = s.y * h - pointer.sy * 14;
-          lightProjected.push({ s, px, py });
-        }
-
-        // Faint fine background paper-dust points (very calm, eye-friendly)
-        for (let i = 0; i < midStars.length; i++) {
-          const s = midStars[i];
-          if (!REDUCED_MOTION) {
-            s.x = wrap(s.x + s.vx * 0.45);
-            s.y = wrap(s.y + s.vy * 0.45);
-          }
-          const px = s.x * w - pointer.sx * 10;
-          const py = s.y * h - pointer.sy * 8;
-          ctx.beginPath();
-          ctx.arc(px, py, s.r * 0.85, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(39, 76, 119, 0.13)";
-          ctx.fill();
+          const px = s.x * w - pointer.sx * 30 * s.depth;
+          const py = s.y * h - pointer.sy * 22 * s.depth;
+          lightProjected.push({ s, px, py, idx: i });
         }
 
         for (let i = 0; i < lightProjected.length; i++) {
@@ -1694,32 +1832,91 @@
           for (let j = i + 1; j < lightProjected.length; j++) {
             const b = lightProjected[j];
             const d = Math.hypot(a.px - b.px, a.py - b.py);
-            if (d < 155) {
-              const alpha = (1 - d / 155) * 0.14;
+            if (d < 165) {
+              const alpha = (1 - d / 165) * 0.22;
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(b.px, b.py);
-              ctx.strokeStyle = `rgba(39, 76, 119, ${alpha})`;
-              ctx.lineWidth = 0.85;
+              ctx.strokeStyle = `rgba(29, 78, 216, ${alpha})`;
+              ctx.lineWidth = 0.9;
               ctx.stroke();
             }
           }
           if (pointer.x > 0) {
             const pd = Math.hypot(a.px - pointer.x, a.py - pointer.y);
-            if (pd < 170) {
-              const alpha = (1 - pd / 170) * 0.24;
+            if (pd < 185) {
+              const alpha = (1 - pd / 185) * 0.36;
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(pointer.x, pointer.y);
-              ctx.strokeStyle = `rgba(15, 118, 110, ${alpha})`;
-              ctx.lineWidth = 0.95;
+              ctx.strokeStyle = `rgba(13, 148, 136, ${alpha})`;
+              ctx.lineWidth = 1.05;
               ctx.stroke();
             }
           }
+          const [r, g, b] = lightTints[a.idx % lightTints.length];
           ctx.beginPath();
-          ctx.arc(a.px, a.py, a.s.r * 0.9, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(39, 76, 119, 0.26)";
+          ctx.arc(a.px, a.py, a.s.r * 3.0, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.12)`;
           ctx.fill();
+          ctx.beginPath();
+          ctx.arc(a.px, a.py, a.s.r * 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.56)`;
+          ctx.fill();
+          if (a.s.sparkle) {
+            drawStarGlint(a.px, a.py, a.s.r * 3.6, `rgba(${r}, ${g}, ${b}, 0.36)`);
+          }
+        }
+
+        // 5. Daylight champagne-sapphire prism comet streak
+        if (!REDUCED_MOTION) {
+          if (!meteor && frame >= nextMeteorFrame) {
+            const startX = w * (0.22 + Math.random() * 0.65);
+            const startY = h * (0.05 + Math.random() * 0.25);
+            const speed = 10 + Math.random() * 4;
+            const angle = Math.PI * (0.72 + Math.random() * 0.12);
+            meteor = {
+              x: startX,
+              y: startY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              len: 90 + Math.random() * 55,
+              life: 0,
+              maxLife: 34 + Math.floor(Math.random() * 16)
+            };
+          }
+          if (meteor) {
+            meteor.x += meteor.vx;
+            meteor.y += meteor.vy;
+            meteor.life++;
+            const progress = meteor.life / meteor.maxLife;
+            const fade = Math.sin(progress * Math.PI);
+            const mag = Math.hypot(meteor.vx, meteor.vy);
+            const tailX = meteor.x - (meteor.vx / mag) * meteor.len;
+            const tailY = meteor.y - (meteor.vy / mag) * meteor.len;
+
+            const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+            grad.addColorStop(0, `rgba(29, 78, 216, ${fade * 0.72})`);
+            grad.addColorStop(0.4, `rgba(13, 148, 136, ${fade * 0.38})`);
+            grad.addColorStop(1, "rgba(180, 120, 32, 0)");
+
+            ctx.beginPath();
+            ctx.moveTo(meteor.x, meteor.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(meteor.x, meteor.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(29, 78, 216, ${fade * 0.85})`;
+            ctx.fill();
+
+            if (meteor.life >= meteor.maxLife) {
+              meteor = null;
+              nextMeteorFrame = frame + 320 + Math.floor(Math.random() * 320);
+            }
+          }
         }
       }
 
