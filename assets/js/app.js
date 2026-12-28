@@ -1,14 +1,14 @@
 /**
- * Academic Homepage Engine — al-folio Classic Layout (Zero-Dependency Static Renderer)
- * 读取 window.SITE_DATA（由 data/*.js 提供），以高还原 al-folio 风格渲染
- * 7 个独立板块（about / research / teaching / data / code / resources / cv）、
- * 深浅色一键切换、摘要/BibTeX 展开复制与 Ctrl+K 全站快捷搜索。
+ * Academic Homepage Engine — Aurora Spotlight Pro (Zero-Dependency Static Renderer)
+ * 特性：流动极光 + 交互星尘画布、双层边框聚光灯、灵动岛液态滑块、
+ * View Transition 圆形涟漪深浅色转场、打字机关键词、3D 镜面微倾头像、
+ * 数据驱动可拖拽/可点击研究星图、以及全站 7 大独立板块与 Ctrl+K 快捷搜索。
  */
 (function () {
   "use strict";
 
   const NAV_ITEMS = [
-    { id: "home", label: "About" },
+    { id: "home", label: "Home" },
     { id: "research", label: "Research" },
     { id: "teaching", label: "Teaching" },
     { id: "data", label: "Data" },
@@ -18,6 +18,10 @@
   ];
 
   const VALID_ROUTES = new Set(NAV_ITEMS.map((i) => i.id));
+  const REDUCED_MOTION =
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const state = {
     route: "home",
@@ -36,8 +40,13 @@
     openBibtex: {},
     searchOpen: false,
     searchQuery: "",
-    searchIndex: 0
+    searchIndex: 0,
+    selectedNodeId: null
   };
+
+  let graphRafId = null;
+  let typewriterTimer = null;
+  let bgRafId = null;
 
   /* ================= Utilities ================= */
   function data() {
@@ -62,25 +71,18 @@
       .replace(/'/g, "&#39;");
   }
 
-  function splitName(fullName) {
-    const parts = String(fullName || "Academic Homepage").trim().split(/\s+/);
-    if (parts.length <= 1) return { first: parts[0] || "", rest: "" };
-    return { first: parts[0], rest: parts.slice(1).join(" ") };
-  }
-
   function icon(name) {
     const icons = {
-      sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-      moon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
-      search: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-      menu: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
-      mail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-      github: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`,
-      scholar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
-      orcid: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 10v6M9 7h.01M13 16v-6h2a3 3 0 0 1 0 6h-2z"/></svg>`,
-      link: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
-      cv: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
-      repo: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+      sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      search: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      menu: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`,
+      mail: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+      github: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`,
+      scholar: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+      orcid: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 10v6M9 7h.01M13 16v-6h2a3 3 0 0 1 0 6h-2z"/></svg>`,
+      link: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+      repo: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
       download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
       copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
       print: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>`
@@ -88,13 +90,19 @@
     return icons[name] || icons.link;
   }
 
-  function renderOutlineLink(link) {
+  function renderLinkBtn(link, sizeClass) {
     if (!link || !link.url) return "";
     const isHash = link.url.startsWith("#");
+    const cls = [
+      "btn",
+      sizeClass || "btn-sm",
+      link.type === "primary" ? "btn-primary" : "btn-accent-soft"
+    ].join(" ");
+    const suffix = isHash ? " →" : " ↗";
     if (isHash) {
-      return `<a class="af-btn" href="${esc(link.url)}">${esc(link.label)}</a>`;
+      return `<a class="${cls}" href="${esc(link.url)}">${esc(link.label)}${suffix}</a>`;
     }
-    return `<a class="af-btn" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`;
+    return `<a class="${cls}" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}${suffix}</a>`;
   }
 
   let toastTimer = null;
@@ -134,25 +142,58 @@
     document.body.removeChild(ta);
   }
 
-  /* ================= Theme Management ================= */
+  /* ================= Circular Ripple Theme Toggle ================= */
   function getTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
   }
 
-  function setTheme(theme) {
+  function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     try {
       localStorage.setItem("academic-site-theme", theme);
     } catch (_e) {
-      // Ignore storage restrictions
+      // Ignore storage errors
     }
     updateThemeButton();
   }
 
-  function toggleTheme() {
+  function toggleTheme(event, triggerEl) {
     const next = getTheme() === "dark" ? "light" : "dark";
-    setTheme(next);
-    showToast(next === "dark" ? "已切换为深色模式" : "已切换为浅色模式");
+    const canTransition = typeof document.startViewTransition === "function" && !REDUCED_MOTION;
+
+    if (!canTransition) {
+      applyTheme(next);
+      showToast(next === "dark" ? "已切换为深色极光模式" : "已切换为浅色珍珠模式");
+      return;
+    }
+
+    let x = window.innerWidth / 2;
+    let y = 32;
+    if (event && typeof event.clientX === "number" && (event.clientX > 0 || event.clientY > 0)) {
+      x = event.clientX;
+      y = event.clientY;
+    } else if (triggerEl) {
+      const rect = triggerEl.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+
+    const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transition = document.startViewTransition(() => applyTheme(next));
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`]
+          },
+          {
+            duration: 500,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      })
+      .catch(() => {});
   }
 
   function updateThemeButton() {
@@ -183,80 +224,38 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ================= Shared Bibliography Row (Signature al-folio) ================= */
-  function renderBibItem(p, keyPrefix) {
-    const key = `${keyPrefix}-${p.id}`;
-    const absOpen = !!state.openAbstracts[key];
-    const bibOpen = !!state.openBibtex[key];
-    const badgeLabel = p.status || p.category || "Paper";
+  /* ================= Dynamic Island Header & Sliding Indicator ================= */
+  let headerMounted = false;
 
-    return `
-      <article class="af-bib-item">
-        <div class="af-bib-abbr-col">
-          <span class="af-venue-badge">${esc(badgeLabel)}</span>
-          ${p.year ? `<span class="af-venue-year">${esc(p.year)}</span>` : ""}
-        </div>
-
-        <div>
-          <h3 class="af-bib-title">${esc(p.title)}</h3>
-          ${p.coauthors ? `<div class="af-bib-authors">${esc(p.coauthors)}</div>` : ""}
-          ${p.venue ? `<div class="af-bib-venue">${esc(p.venue)}</div>` : ""}
-
-          <div class="af-bib-links">
-            ${
-              p.abstract
-                ? `<button type="button" class="af-btn ${absOpen ? "is-active" : ""}" data-action="toggle-abstract" data-id="${esc(key)}">ABS</button>`
-                : ""
-            }
-            ${
-              p.bibtex
-                ? `<button type="button" class="af-btn ${bibOpen ? "is-active" : ""}" data-action="toggle-bibtex" data-id="${esc(key)}">BIB</button>`
-                : ""
-            }
-            ${(p.links || []).map((l) => renderOutlineLink(l)).join("")}
-          </div>
-
-          ${absOpen && p.abstract ? `<div class="af-drawer">${esc(p.abstract)}</div>` : ""}
-
-          ${
-            bibOpen && p.bibtex
-              ? `
-                <div class="af-drawer bibtex-wrap">
-                  <button type="button" class="af-btn copy-bib-btn" data-action="copy-bibtex" data-paper-id="${esc(p.id)}">${icon("copy")} COPY</button>
-                  <pre class="bibtex-pre">${esc(p.bibtex)}</pre>
-                </div>
-              `
-              : ""
-          }
-        </div>
-      </article>
-    `;
-  }
-
-  /* ================= Header & Footer ================= */
   function renderHeader() {
     const { profile } = data();
     const header = document.getElementById("siteHeader");
     const isDark = getTheme() === "dark";
-    const nameParts = splitName(profile.name);
 
-    const navHtml = NAV_ITEMS.map(
-      (item) =>
-        `<a class="nav-link ${state.route === item.id ? "is-active" : ""}" href="#${item.id}">${esc(item.label)}</a>`
-    ).join("");
+    if (!headerMounted) {
+      const navHtml = NAV_ITEMS.map(
+        (item) =>
+          `<a class="nav-link" href="#${item.id}" data-nav="${item.id}">${esc(item.label)}</a>`
+      ).join("");
 
-    header.innerHTML = `
-      <div class="container">
-        <nav class="nav-shell" aria-label="主导航">
-          <a class="brand-btn" href="#home" aria-label="返回首页">
-            <span class="brand-first">${esc(nameParts.first)}</span>${nameParts.rest ? `<span class="brand-rest">${esc(nameParts.rest)}</span>` : ""}
-          </a>
+      header.innerHTML = `
+        <div class="nav-wrap">
+          <nav class="nav-island" aria-label="主导航">
+            <a class="brand-btn" href="#home" aria-label="返回首页">
+              <span class="brand-orb">${esc(profile.initials || "A")}</span>
+              <span>${esc(profile.name || "Academic")}</span>
+            </a>
 
-          <div class="nav-right">
-            <div class="nav-links">${navHtml}</div>
+            <div class="nav-links" id="navLinks">
+              <div class="nav-indicator" id="navIndicator"></div>
+              ${navHtml}
+            </div>
+
             <div class="nav-actions">
-              <button type="button" class="icon-btn" data-action="open-search" aria-label="全站搜索 (Ctrl+K)" title="全站搜索 (Ctrl+K)">
+              <button type="button" class="search-trigger" data-action="open-search" aria-label="全站搜索 (Ctrl+K)" title="全站搜索 (Ctrl+K)">
                 ${icon("search")}
+                <span class="search-label">搜索</span>
+                <span class="kbd">⌘K</span>
               </button>
               <button type="button" id="themeToggleBtn" class="icon-btn" data-action="toggle-theme" aria-label="${isDark ? "切换为浅色模式" : "切换为深色模式"}" title="${isDark ? "切换为浅色模式" : "切换为深色模式"}">
                 ${isDark ? icon("sun") : icon("moon")}
@@ -265,17 +264,52 @@
                 ${icon("menu")}
               </button>
             </div>
-          </div>
-        </nav>
+          </nav>
 
-        <div class="mobile-drawer ${state.mobileMenuOpen ? "is-open" : ""}" id="mobileDrawer">
-          ${NAV_ITEMS.map(
-            (item) =>
-              `<a class="nav-link ${state.route === item.id ? "is-active" : ""}" href="#${item.id}">${esc(item.label)}</a>`
-          ).join("")}
+          <div class="mobile-drawer" id="mobileDrawer">
+            ${NAV_ITEMS.map(
+              (item) =>
+                `<a class="nav-link" href="#${item.id}" data-mobile-nav="${item.id}">${esc(item.label)}</a>`
+            ).join("")}
+          </div>
         </div>
-      </div>
-    `;
+      `;
+      headerMounted = true;
+      syncHeaderState(true);
+    } else {
+      syncHeaderState(false);
+    }
+  }
+
+  function syncHeaderState(instant) {
+    document.querySelectorAll("#navLinks .nav-link").forEach((el) => {
+      el.classList.toggle("is-active", el.getAttribute("data-nav") === state.route);
+    });
+    document.querySelectorAll("#mobileDrawer .nav-link").forEach((el) => {
+      el.classList.toggle("is-active", el.getAttribute("data-mobile-nav") === state.route);
+    });
+    const drawer = document.getElementById("mobileDrawer");
+    if (drawer) drawer.classList.toggle("is-open", state.mobileMenuOpen);
+    updateThemeButton();
+    updateNavIndicator(instant);
+  }
+
+  function updateNavIndicator(instant) {
+    const indicator = document.getElementById("navIndicator");
+    const active = document.querySelector("#navLinks .nav-link.is-active");
+    if (!indicator || !active) return;
+    if (instant) {
+      indicator.style.transition = "none";
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+      indicator.style.opacity = "1";
+      indicator.getBoundingClientRect();
+      indicator.style.transition = "";
+    } else {
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+      indicator.style.opacity = "1";
+    }
   }
 
   function renderFooter() {
@@ -284,10 +318,148 @@
     const footer = document.getElementById("siteFooter");
     footer.innerHTML = `
       <div class="container footer-inner">
-        <div>© Copyright ${year} ${esc(profile.name || "Your Name")}. ${esc(profile.footerNote || "Hosted by GitHub Pages.")}</div>
+        <div>© ${year} ${esc(profile.name || "Your Name")}${profile.affiliation ? ` · ${esc(profile.affiliation)}` : ""}</div>
         <div>
-          <button type="button" class="text-accent" data-action="open-search">Search (Ctrl+K)</button>
+          <span>${esc(profile.footerNote || "Hosted on GitHub Pages")}</span>
+          <span> · </span>
+          <button type="button" class="text-accent" data-action="open-search">Ctrl+K 全站搜索</button>
         </div>
+      </div>
+    `;
+  }
+
+  /* ================= Data-Driven Research Constellation Model ================= */
+  function buildGraphModel() {
+    const { profile, research, datasets, code, resources } = data();
+    const nodes = [];
+    const edges = [];
+
+    const fields = (profile.interests || ["Research"]).slice(0, 2);
+    const fieldCoords = [
+      { x: 0.48, y: 0.44 },
+      { x: 0.72, y: 0.30 }
+    ];
+    fields.forEach((f, idx) => {
+      nodes.push({
+        id: `field-${idx}`,
+        type: "Field",
+        label: f,
+        shortLabel: f.length > 20 ? f.slice(0, 18) + "…" : f,
+        title: f,
+        desc: `核心研究方向之一，串联本站相关的论文、公开数据集与开源实现。`,
+        route: "research",
+        links: [{ label: "查看相关论文", url: "#research", type: "primary" }],
+        x: fieldCoords[idx].x,
+        y: fieldCoords[idx].y,
+        r: 11
+      });
+    });
+    if (fields.length > 1) edges.push(["field-0", "field-1"]);
+
+    const paperCoords = [
+      { x: 0.25, y: 0.26 },
+      { x: 0.23, y: 0.70 }
+    ];
+    research.slice(0, 2).forEach((p, idx) => {
+      const short = p.title.split(":")[0].split(",")[0];
+      nodes.push({
+        id: `paper-${idx}`,
+        type: "Paper",
+        label: short.length > 22 ? short.slice(0, 20) + "…" : short,
+        title: p.title,
+        meta: [p.status || p.category, p.year].filter(Boolean).join(" · "),
+        desc: p.abstract || p.venue || "",
+        route: "research",
+        links: (p.links || []).slice(0, 3),
+        x: paperCoords[idx].x,
+        y: paperCoords[idx].y,
+        r: 9.5
+      });
+      edges.push(["field-0", `paper-${idx}`]);
+      if (idx === 0 && fields.length > 1) edges.push(["field-1", `paper-${idx}`]);
+    });
+
+    if (datasets[0]) {
+      const d = datasets[0];
+      nodes.push({
+        id: "data-0",
+        type: "Data",
+        label: d.category || "Dataset",
+        title: d.name,
+        meta: [d.version, d.format, d.host].filter(Boolean).join(" · "),
+        desc: d.description || "",
+        route: "data",
+        links: (d.links || []).slice(0, 2),
+        x: 0.54,
+        y: 0.77,
+        r: 9
+      });
+      edges.push(["field-0", "data-0"]);
+      if (research.length > 0) edges.push(["paper-0", "data-0"]);
+    }
+
+    if (code[0]) {
+      const c = code[0];
+      nodes.push({
+        id: "code-0",
+        type: "Code",
+        label: c.name,
+        title: c.name,
+        meta: [c.type, c.language, c.version].filter(Boolean).join(" · "),
+        desc: c.description || "",
+        route: "code",
+        links: (c.links || []).slice(0, 2),
+        x: 0.80,
+        y: 0.65,
+        r: 9
+      });
+      edges.push([fields.length > 1 ? "field-1" : "field-0", "code-0"]);
+      if (datasets[0]) edges.push(["data-0", "code-0"]);
+    }
+
+    if (resources[0]) {
+      const r = resources[0];
+      nodes.push({
+        id: "res-0",
+        type: "Resource",
+        label: r.category || "Resources",
+        title: r.title,
+        meta: [r.category, r.format, r.updated].filter(Boolean).join(" · "),
+        desc: r.description || "",
+        route: "resources",
+        links: (r.links || []).slice(0, 2),
+        x: 0.16,
+        y: 0.48,
+        r: 8.5
+      });
+      if (research.length > 1) edges.push(["paper-1", "res-0"]);
+      else edges.push(["field-0", "res-0"]);
+    }
+
+    return { nodes, edges };
+  }
+
+  function renderInspectorContent(node) {
+    if (!node) return "";
+    const routeNames = {
+      research: "Research",
+      data: "Data",
+      code: "Code",
+      resources: "Resources",
+      teaching: "Teaching"
+    };
+    return `
+      <div>
+        <div class="card-top-row" style="margin-bottom:6px;">
+          <span class="badge font-mono">${esc(node.type)}</span>
+          <span class="font-mono text-muted" style="font-size:0.74rem;">${esc(node.meta || "点击或拖动左侧星图节点")}</span>
+        </div>
+        <h3 class="inspector-title">${esc(node.title)}</h3>
+        <p class="inspector-desc">${esc(node.desc)}</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-sm btn-primary" href="#${esc(node.route)}">进入 ${esc(routeNames[node.route] || node.route)} →</a>
+        ${(node.links || []).slice(0, 2).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
       </div>
     `;
   }
@@ -295,171 +467,233 @@
   /* ================= Page Renderers ================= */
   function renderHome() {
     const { profile, research, teaching, datasets, code, resources } = data();
-    const nameParts = splitName(profile.name);
     const featured = research.filter((p) => p.featured);
-    const selectedPapers = (featured.length ? featured : research).slice(0, 3);
+    const homePapers = (featured.length ? featured : research).slice(0, 2);
+    const graph = buildGraphModel();
+    const activeNode =
+      graph.nodes.find((n) => n.id === state.selectedNodeId) ||
+      graph.nodes.find((n) => n.type === "Paper") ||
+      graph.nodes[0];
+    if (activeNode) state.selectedNodeId = activeNode.id;
 
     const avatarMarkup = profile.avatar
-      ? `<img class="af-avatar-img" src="${esc(profile.avatar)}" alt="${esc(profile.name || "Portrait")}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-         <div class="af-avatar-fallback" style="display:none;">${esc(profile.initials || "AC")}</div>`
-      : `<div class="af-avatar-fallback">${esc(profile.initials || "AC")}</div>`;
+      ? `<img class="avatar-img" src="${esc(profile.avatar)}" alt="${esc(profile.name || "Avatar")}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+         <div class="avatar-fallback" style="display:none;">${esc(profile.initials || "A")}</div>`
+      : `<div class="avatar-fallback">${esc(profile.initials || "A")}</div>`;
 
-    const moreInfoLines = [profile.office, profile.department, profile.affiliation, profile.location].filter(Boolean);
+    const socialsHtml = (profile.socials || [])
+      .filter((s) => s && s.url)
+      .map(
+        (s) => `
+          <a class="social-pill" href="${esc(s.url)}" ${s.url.startsWith("mailto:") ? "" : 'target="_blank" rel="noopener noreferrer"'}>
+            ${icon(s.icon)}
+            <span>${esc(s.label)}</span>
+          </a>
+        `
+      )
+      .join("");
 
-    const newsSection =
+    const newsHtml =
       Array.isArray(profile.news) && profile.news.length
         ? `
-          <section class="af-section">
-            <div class="af-section-head">
-              <h2 class="af-h2">News</h2>
+          <section class="spot-card">
+            <div class="section-head">
+              <h2 class="section-title"><span class="kicker">✦</span> Recent Updates · 近期动态</h2>
+              <span class="font-mono text-muted" style="font-size:0.78rem;">${profile.news.length} updates</span>
             </div>
-            <table class="af-news-table">
-              <tbody>
-                ${profile.news
-                  .map(
-                    (n) => `
-                      <tr>
-                        <th>${esc(n.date)}</th>
-                        <td>${esc(n.text)}</td>
-                      </tr>
-                    `
-                  )
-                  .join("")}
-              </tbody>
-            </table>
+            <div class="news-grid">
+              ${profile.news
+                .slice(0, 3)
+                .map(
+                  (n) => `
+                    <div class="news-item">
+                      <div class="news-date">${esc(n.date)}</div>
+                      <div class="news-text">${esc(n.text)}</div>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
           </section>
         `
         : "";
 
-    const socialItems = [
-      ...(profile.socials || []).filter((s) => s && s.url),
-      { label: "CV", icon: "cv", url: "#cv" }
-    ];
-
     return `
-      <!-- Header Name & Subtitle -->
-      <header class="af-about-header">
-        <h1 class="af-name">
-          <span class="af-name-first">${esc(nameParts.first)}</span>${nameParts.rest ? ` <span class="af-name-rest">${esc(nameParts.rest)}</span>` : ""}${profile.cnName ? `<span class="af-name-cn">${esc(profile.cnName)}</span>` : ""}
-        </h1>
-        <p class="af-subtitle">
-          ${[profile.role ? `<span class="af-accent">${esc(profile.role)}</span>` : "", esc(profile.department), esc(profile.affiliation)].filter(Boolean).join(" · ")}
-        </p>
-      </header>
-
-      <!-- Signature al-folio Left Bio + Right Portrait -->
-      <section class="af-profile-grid">
-        <div>
-          <div class="af-bio">
-            ${(profile.bio || []).map((p) => `<p>${esc(p)}</p>`).join("")}
-          </div>
-          ${
-            Array.isArray(profile.interests) && profile.interests.length
-              ? `<div class="af-interests"><strong>Research Interests:</strong>${profile.interests.map(esc).join(" · ")}</div>`
-              : ""
-          }
-        </div>
-
-        <aside class="af-portrait-col">
-          <div class="af-avatar-frame">${avatarMarkup}</div>
-          ${
-            moreInfoLines.length
-              ? `<div class="af-more-info">${moreInfoLines.map((line) => `<p>${esc(line)}</p>`).join("")}</div>`
-              : ""
-          }
-        </aside>
-      </section>
-
-      <!-- News -->
-      ${newsSection}
-
-      <!-- Selected Research -->
-      <section class="af-section">
-        <div class="af-section-head">
-          <h2 class="af-h2">Selected Research</h2>
-          <a class="af-more-link" href="#research">View all (${research.length}) →</a>
-        </div>
-        <div class="af-bib-list">
-          ${
-            selectedPapers.length
-              ? selectedPapers.map((p) => renderBibItem(p, "home")).join("")
-              : `<div class="empty-state">在 data/research.js 中添加论文即可展示。</div>`
-          }
-        </div>
-      </section>
-
-      <!-- Minimal Directory for Data, Code, Teaching & Resources -->
-      <section class="af-section">
-        <div class="af-section-head">
-          <h2 class="af-h2">Data, Code, Teaching & Resources</h2>
-        </div>
-        <div class="af-explore-grid">
-          <div class="af-explore-block" data-route="data">
-            <div class="af-explore-top">
-              <span class="af-explore-title">Data · 公开数据集</span>
-              <span class="af-explore-count">${datasets.length} datasets →</span>
+      <div class="home-stack">
+        <!-- Tier 1: Cinematic Aurora Hero + 3D Specular Tilt Portrait -->
+        <section class="hero-grid">
+          <div class="hero-left">
+            <div class="status-pill">
+              <span class="pulse-dot"></span>
+              <span>${esc([profile.role, profile.department].filter(Boolean).join(" · ") || "Academic Researcher")}</span>
             </div>
-            <div class="af-explore-sub">${datasets[0] ? esc(datasets[0].name) : "研究公开数据集、版本说明与变量字典目录。"}</div>
-          </div>
 
-          <div class="af-explore-block" data-route="code">
-            <div class="af-explore-top">
-              <span class="af-explore-title">Code · 开源代码与复现包</span>
-              <span class="af-explore-count">${code.length} repos →</span>
+            <h1 class="hero-display-name">
+              <span class="grad-name">${esc(profile.name || "Your Name")}</span>${profile.cnName ? `<span class="hero-cn-name">${esc(profile.cnName)}</span>` : ""}
+            </h1>
+
+            <div class="typewriter-line">
+              研究聚焦 <span class="typewriter-word" id="typewriterTarget">${esc((profile.interests || ["Economics"])[0])}</span><span class="typewriter-caret"></span>
             </div>
-            <div class="af-explore-sub">${code[0] ? `${esc(code[0].name)} (${esc(code[0].language)})` : "开源工具包、求解器与论文复现代码仓库。"}</div>
-          </div>
 
-          <div class="af-explore-block" data-route="teaching">
-            <div class="af-explore-top">
-              <span class="af-explore-title">Teaching · 教学课程</span>
-              <span class="af-explore-count">${teaching.length} ${teaching.length === 1 ? "course" : "courses"} →</span>
+            <div class="bio-stack">
+              ${(profile.bio || []).map((p) => `<p>${esc(p)}</p>`).join("")}
             </div>
-            <div class="af-explore-sub">${teaching[0] ? `${esc(teaching[0].code)} · ${esc(teaching[0].title)}` : "课程大纲、讲义与课堂实验代码。"}</div>
-          </div>
 
-          <div class="af-explore-block" data-route="resources">
-            <div class="af-explore-top">
-              <span class="af-explore-title">Resources · 搜集的学术资料</span>
-              <span class="af-explore-count">${resources.length} items →</span>
+            <div class="hero-cta-row">
+              <a class="btn btn-primary" href="#research">Explore Research →</a>
+              <a class="btn" href="#cv">${icon("download")} 查看 / 下载 CV</a>
+              <button type="button" class="btn" data-action="open-search">${icon("search")} ⌘K 搜索</button>
             </div>
-            <div class="af-explore-sub">${resources[0] ? esc(resources[0].title) : "文献精读清单、方法笔记、公开数据库导航与科研模板。"}</div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Signature al-folio Centered Social Icons -->
-      <section class="af-social-block">
-        <div class="af-social-icons">
-          ${socialItems
-            .map((s) => {
-              const isExternal = s.url.startsWith("http");
-              return `
-                <a class="af-social-icon-link" href="${esc(s.url)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} title="${esc(s.label)}">
-                  ${icon(s.icon)}
-                  <span>${esc(s.label)}</span>
-                </a>
-              `;
-            })
-            .join("")}
-        </div>
-        ${profile.email ? `<div class="af-contact-note">Contact: <span class="font-mono">${esc(profile.email)}</span></div>` : ""}
-      </section>
+            ${socialsHtml ? `<div class="social-row">${socialsHtml}</div>` : ""}
+          </div>
+
+          <div class="tilt-wrap">
+            <aside class="spot-card portrait-card" id="tiltCard">
+              <div class="portrait-glare"></div>
+              <div>
+                <div class="avatar-frame">
+                  <div class="avatar-inner">${avatarMarkup}</div>
+                </div>
+                <div class="portrait-name">${esc(profile.name || "Your Name")}</div>
+                <div class="portrait-sub">${esc([profile.affiliation, profile.location].filter(Boolean).join(" · "))}</div>
+                ${profile.office ? `<div class="portrait-meta">${esc(profile.office)}</div>` : ""}
+              </div>
+
+              <div class="mini-metrics">
+                <a class="mini-metric" href="#research"><div class="mini-metric-val">${research.length}</div><div class="mini-metric-lbl">Papers</div></a>
+                <a class="mini-metric" href="#data"><div class="mini-metric-val">${datasets.length}</div><div class="mini-metric-lbl">Data</div></a>
+                <a class="mini-metric" href="#code"><div class="mini-metric-val">${code.length}</div><div class="mini-metric-lbl">Code</div></a>
+                <a class="mini-metric" href="#resources"><div class="mini-metric-val">${resources.length}</div><div class="mini-metric-lbl">Notes</div></a>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Tier 2: Data-Driven Interactive Research Constellation -->
+        <section class="spot-card constellation-shell">
+          <div class="section-head" style="margin-bottom:0;">
+            <h2 class="section-title"><span class="kicker">◈</span> Research Constellation · 交互研究星图</h2>
+            <span class="font-mono text-muted" style="font-size:0.76rem;">自动关联 data/*.js · 点击或拖拽节点交互</span>
+          </div>
+          <div class="constellation-grid">
+            <div class="constellation-canvas-box">
+              <canvas id="constellationCanvas"></canvas>
+              <div class="graph-legend">
+                <span class="legend-pill" style="color:#38bdf8;">● Field</span>
+                <span class="legend-pill" style="color:#a78bfa;">● Paper</span>
+                <span class="legend-pill" style="color:#34d399;">● Data</span>
+                <span class="legend-pill" style="color:#fbbf24;">● Code</span>
+                <span class="legend-pill" style="color:#fb7185;">● Resource</span>
+              </div>
+            </div>
+            <div class="graph-inspector" id="graphInspector">
+              ${renderInspectorContent(activeNode)}
+            </div>
+          </div>
+        </section>
+
+        <!-- Tier 3: Selected Research -->
+        <section class="spot-card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="kicker">✦</span> Selected Research · 精选论文</h2>
+            <a class="section-more" href="#research">查看全部 ${research.length} 篇 →</a>
+          </div>
+          <div class="featured-paper-list">
+            ${homePapers
+              .map((p) => {
+                const key = `home-${p.id}`;
+                const absOpen = !!state.openAbstracts[key];
+                const bibOpen = !!state.openBibtex[key];
+                return `
+                  <article class="featured-paper-row">
+                    <div class="paper-head-line">
+                      <div>
+                        <h3 class="card-title">${esc(p.title)}</h3>
+                        <p class="card-desc" style="margin-top:4px;">
+                          ${[p.coauthors, p.venue].filter(Boolean).map(esc).join(" · ")}
+                          ${p.status && !(p.venue || "").includes(p.status) ? ` <span class="badge" style="margin-left:6px;">${esc(p.status)}</span>` : ""}
+                        </p>
+                      </div>
+                      <div class="btn-row" style="flex-shrink:0;">
+                        ${p.abstract ? `<button type="button" class="btn btn-sm ${absOpen ? "btn-primary" : ""}" data-action="toggle-abstract" data-id="${esc(key)}">ABS</button>` : ""}
+                        ${p.bibtex ? `<button type="button" class="btn btn-sm font-mono ${bibOpen ? "btn-primary" : ""}" data-action="toggle-bibtex" data-id="${esc(key)}">BIB</button>` : ""}
+                        ${(p.links || []).slice(0, 3).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                      </div>
+                    </div>
+                    ${absOpen && p.abstract ? `<div class="paper-drawer">${esc(p.abstract)}</div>` : ""}
+                    ${
+                      bibOpen && p.bibtex
+                        ? `<div class="paper-drawer bibtex-wrap"><button type="button" class="btn btn-sm btn-accent-soft copy-bib-btn" data-action="copy-bibtex" data-paper-id="${esc(p.id)}">${icon("copy")} 复制</button><pre class="bibtex-pre">${esc(p.bibtex)}</pre></div>`
+                        : ""
+                    }
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        <!-- Tier 4: 4-Card Simultaneous-Spotlight Portals (Data & Code Separated) -->
+        <section class="portal-grid-4">
+          <article class="spot-card spot-card-interactive portal-card" data-route="data">
+            <div>
+              <div class="portal-kicker">01 / DATA</div>
+              <h2 class="portal-heading">公开数据集</h2>
+              <p class="portal-preview">${datasets[0] ? esc(datasets[0].name) : "结构化公开数据集与口径字典目录"}</p>
+            </div>
+            <div class="portal-footer">
+              <span class="font-mono">${datasets.length} datasets</span>
+              <span class="text-accent">进入 →</span>
+            </div>
+          </article>
+
+          <article class="spot-card spot-card-interactive portal-card" data-route="code">
+            <div>
+              <div class="portal-kicker">02 / CODE</div>
+              <h2 class="portal-heading">开源代码库</h2>
+              <p class="portal-preview font-mono">${code[0] ? `${esc(code[0].name)} · ${esc(code[0].language)}` : "求解器、工具包与论文复现仓库"}</p>
+            </div>
+            <div class="portal-footer">
+              <span class="font-mono">${code.length} repos</span>
+              <span class="text-accent">进入 →</span>
+            </div>
+          </article>
+
+          <article class="spot-card spot-card-interactive portal-card" data-route="teaching">
+            <div>
+              <div class="portal-kicker">03 / TEACHING</div>
+              <h2 class="portal-heading">教学课程</h2>
+              <p class="portal-preview">${teaching[0] ? `${esc(teaching[0].code)} · ${esc(teaching[0].title)}` : "课程大纲、讲义与实操代码"}</p>
+            </div>
+            <div class="portal-footer">
+              <span class="font-mono">${teaching.length} courses</span>
+              <span class="text-accent">进入 →</span>
+            </div>
+          </article>
+
+          <article class="spot-card spot-card-interactive portal-card" data-route="resources">
+            <div>
+              <div class="portal-kicker">04 / RESOURCES</div>
+              <h2 class="portal-heading">搜集的资料</h2>
+              <p class="portal-preview">${resources[0] ? esc(resources[0].title) : "文献精读清单、方法笔记与数据导航"}</p>
+            </div>
+            <div class="portal-footer">
+              <span class="font-mono">${resources.length} guides</span>
+              <span class="text-accent">进入 →</span>
+            </div>
+          </article>
+        </section>
+
+        ${newsHtml}
+      </div>
     `;
   }
 
   function renderResearch() {
     const { research } = data();
-    const primaryCats = ["Publication", "Working Paper"];
-    const extraCats = Array.from(
-      new Set(research.map((p) => p.category).filter((c) => c && !primaryCats.includes(c)))
-    );
-    const orderedCats = [...primaryCats, ...extraCats];
-    const categories = ["All", ...orderedCats];
-    const sectionTitles = {
-      Publication: "Publications",
-      "Working Paper": "Working Papers"
-    };
+    const categories = ["All", ...Array.from(new Set(research.map((p) => p.category).filter(Boolean)))];
     const q = state.filters.researchQuery.trim().toLowerCase();
 
     const filtered = research.filter((p) => {
@@ -470,102 +704,113 @@
       return hay.includes(q);
     });
 
-    const visibleCats =
-      state.filters.researchCat === "All"
-        ? orderedCats.filter((c) => !q || filtered.some((p) => p.category === c))
-        : [state.filters.researchCat];
-
-    const sectionsHtml =
-      filtered.length || !q
-        ? visibleCats
-            .map((cat, idx) => {
-              const items = filtered.filter((p) => p.category === cat);
-              const heading = sectionTitles[cat] || cat;
-              return `
-                <section class="af-section" style="${idx === 0 ? "margin-top:8px;" : "margin-top:32px;"}">
-                  <div class="af-section-head">
-                    <h2 class="af-h2">${esc(heading)}</h2>
-                    <span class="font-mono text-muted" style="font-size:0.82rem;">${items.length} ${items.length === 1 ? "paper" : "papers"}</span>
-                  </div>
-                  <div class="af-bib-list">
-                    ${
-                      items.length
-                        ? items.map((p) => renderBibItem(p, "pub")).join("")
-                        : `<div class="empty-state">暂无 ${esc(heading)} 条目，可在 data/research.js 中添加。</div>`
-                    }
-                  </div>
-                </section>
-              `;
-            })
-            .join("")
-        : `<div class="empty-state">未找到符合条件的论文。</div>`;
-
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Research</h1>
-          <p class="page-subtitle">区分 Publication（已发表论文）与 Working Paper（工作论文），支持筛选、搜索、展开摘要与一键复制 BibTeX。</p>
+      <div>
+        <div class="page-header">
+          <div>
+            <span class="kicker">Research & Papers</span>
+            <h1 class="page-title">论文与工作论文</h1>
+            <p class="page-subtitle">支持分类筛选、关键词搜索、摘要折叠展开与 BibTeX 一键复制。</p>
+          </div>
+          <span class="badge font-mono">${filtered.length} / ${research.length} Papers</span>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${research.length}</span>
-      </div>
 
-      <div class="toolbar">
-        <div class="filter-pills">
-          ${categories
-            .map(
-              (c) =>
-                `<button type="button" class="filter-pill ${state.filters.researchCat === c ? "is-active" : ""}" data-filter-group="researchCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
-            )
-            .join("")}
+        <div class="toolbar">
+          <div class="filter-pills">
+            ${categories
+              .map(
+                (c) =>
+                  `<button type="button" class="filter-pill ${state.filters.researchCat === c ? "is-active" : ""}" data-filter-group="researchCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="filter-input-wrap">
+            <span class="filter-input-icon">${icon("search")}</span>
+            <input type="text" class="filter-input" data-query-key="researchQuery" value="${esc(state.filters.researchQuery)}" placeholder="搜索标题、合作者或关键词…" />
+          </div>
         </div>
-        <div class="filter-input-wrap">
-          <span class="filter-input-icon">${icon("search")}</span>
-          <input type="text" class="filter-input" data-query-key="researchQuery" value="${esc(state.filters.researchQuery)}" placeholder="Filter papers…" />
+
+        <div class="stack-list">
+          ${
+            filtered.length
+              ? filtered
+                  .map((p) => {
+                    const key = `pub-${p.id}`;
+                    const absOpen = !!state.openAbstracts[key];
+                    const bibOpen = !!state.openBibtex[key];
+                    return `
+                      <article class="spot-card">
+                        <div class="card-top-row">
+                          <div class="chip-row">
+                            <span class="badge">${esc(p.category)}</span>
+                            ${p.status ? `<span class="badge badge-subtle">${esc(p.status)}</span>` : ""}
+                          </div>
+                          <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(p.year)}</span>
+                        </div>
+                        <h2 class="card-title card-title-lg">${esc(p.title)}</h2>
+                        <p class="card-desc">${[p.coauthors, p.venue].filter(Boolean).map(esc).join(" · ")}</p>
+                        ${Array.isArray(p.tags) && p.tags.length ? `<div class="chip-row" style="margin-top:10px;">${p.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+                        <div class="btn-row" style="margin-top:14px;">
+                          ${p.abstract ? `<button type="button" class="btn btn-sm ${absOpen ? "btn-primary" : ""}" data-action="toggle-abstract" data-id="${esc(key)}">${absOpen ? "收起摘要" : "展开摘要"}</button>` : ""}
+                          ${p.bibtex ? `<button type="button" class="btn btn-sm font-mono ${bibOpen ? "btn-primary" : ""}" data-action="toggle-bibtex" data-id="${esc(key)}">BibTeX</button>` : ""}
+                          ${(p.links || []).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                        </div>
+                        ${absOpen && p.abstract ? `<div class="paper-drawer">${esc(p.abstract)}</div>` : ""}
+                        ${
+                          bibOpen && p.bibtex
+                            ? `<div class="paper-drawer bibtex-wrap"><button type="button" class="btn btn-sm btn-accent-soft copy-bib-btn" data-action="copy-bibtex" data-paper-id="${esc(p.id)}">${icon("copy")} 复制</button><pre class="bibtex-pre">${esc(p.bibtex)}</pre></div>`
+                            : ""
+                        }
+                      </article>
+                    `;
+                  })
+                  .join("")
+              : `<div class="spot-card empty-state">未找到符合条件的论文。</div>`
+          }
         </div>
       </div>
-
-      ${sectionsHtml}
     `;
   }
 
   function renderTeaching() {
     const { teaching } = data();
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Teaching</h1>
-          <p class="page-subtitle">课程列表、教学大纲（Syllabus）、公开讲义与配套课堂实验代码。</p>
+      <div>
+        <div class="page-header">
+          <div>
+            <span class="kicker">Teaching</span>
+            <h1 class="page-title">教学与课程资料</h1>
+            <p class="page-subtitle">教授课程列表、课程大纲（Syllabus）、讲义与配套课堂实验代码。</p>
+          </div>
+          <span class="badge font-mono">${teaching.length} Courses</span>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${teaching.length} ${teaching.length === 1 ? "course" : "courses"}</span>
-      </div>
 
-      <div class="stack-list">
-        ${
-          teaching.length
-            ? teaching
-                .map(
-                  (c) => `
-                    <article class="af-card">
-                      <div class="card-top-row">
-                        <span class="af-venue-badge font-mono">${esc(c.code)} · ${esc(c.level)}</span>
-                        <span class="font-mono text-muted" style="font-size:0.8rem;">${esc([c.term, c.institution].filter(Boolean).join(" · "))}</span>
-                      </div>
-                      <h2 class="card-title">${esc(c.title)}</h2>
-                      <p class="card-desc">${esc(c.description)}</p>
-                      ${
-                        Array.isArray(c.topics) && c.topics.length
-                          ? `<div class="chip-row" style="margin-top:10px;">${c.topics.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>`
-                          : ""
-                      }
-                      <div class="af-bib-links" style="margin-top:12px;">
-                        ${(c.links || []).map((l) => renderOutlineLink(l)).join("")}
-                      </div>
-                    </article>
-                  `
-                )
-                .join("")
-            : `<div class="empty-state">暂无课程记录，可在 data/teaching.js 中添加。</div>`
-        }
+        <div class="grid-2">
+          ${
+            teaching.length
+              ? teaching
+                  .map(
+                    (c) => `
+                      <article class="spot-card card-flex-col">
+                        <div>
+                          <div class="card-top-row">
+                            <span class="badge font-mono">${esc(c.code)} · ${esc(c.level)}</span>
+                            <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(c.term)}</span>
+                          </div>
+                          <h2 class="card-title card-title-lg">${esc(c.title)}</h2>
+                          <p class="card-desc">${esc(c.description)}</p>
+                          ${Array.isArray(c.topics) && c.topics.length ? `<div class="chip-row" style="margin-top:12px;">${c.topics.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+                        </div>
+                        <div class="btn-row" style="padding-top:12px;border-top:1px solid var(--border);">
+                          ${(c.links || []).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                        </div>
+                      </article>
+                    `
+                  )
+                  .join("")
+              : `<div class="spot-card empty-state">暂无课程记录。</div>`
+          }
+        </div>
       </div>
     `;
   }
@@ -579,68 +824,67 @@
       const catOk = state.filters.dataCat === "All" || d.category === state.filters.dataCat;
       if (!catOk) return false;
       if (!q) return true;
-      const hay = [d.name, d.category, d.coverage, d.format, d.host, d.description, ...(d.tags || [])]
-        .join(" ")
-        .toLowerCase();
+      const hay = [d.name, d.category, d.coverage, d.format, d.host, d.description, ...(d.tags || [])].join(" ").toLowerCase();
       return hay.includes(q);
     });
 
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Data</h1>
-          <p class="page-subtitle">独立公开数据集目录、版本与统计口径文档（大文件托管于 Zenodo / Dataverse / OSF，在此集中索引）。</p>
+      <div>
+        <div class="page-header">
+          <div>
+            <span class="kicker">Data Catalog</span>
+            <h1 class="page-title">公开数据集目录</h1>
+            <p class="page-subtitle">与 Code 独立呈现：记录数据集版本、格式与口径说明，大文件托管于 Zenodo / Dataverse / OSF。</p>
+          </div>
+          <span class="badge font-mono">${filtered.length} / ${datasets.length} Datasets</span>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${datasets.length}</span>
-      </div>
 
-      <div class="toolbar">
-        <div class="filter-pills">
-          ${categories
-            .map(
-              (c) =>
-                `<button type="button" class="filter-pill ${state.filters.dataCat === c ? "is-active" : ""}" data-filter-group="dataCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
-            )
-            .join("")}
+        <div class="toolbar">
+          <div class="filter-pills">
+            ${categories
+              .map(
+                (c) =>
+                  `<button type="button" class="filter-pill ${state.filters.dataCat === c ? "is-active" : ""}" data-filter-group="dataCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="filter-input-wrap">
+            <span class="filter-input-icon">${icon("search")}</span>
+            <input type="text" class="filter-input" data-query-key="dataQuery" value="${esc(state.filters.dataQuery)}" placeholder="搜索数据集、格式或主题…" />
+          </div>
         </div>
-        <div class="filter-input-wrap">
-          <span class="filter-input-icon">${icon("search")}</span>
-          <input type="text" class="filter-input" data-query-key="dataQuery" value="${esc(state.filters.dataQuery)}" placeholder="Filter datasets…" />
-        </div>
-      </div>
 
-      <div class="stack-list">
-        ${
-          filtered.length
-            ? filtered
-                .map(
-                  (d) => `
-                    <article class="af-card af-card-hover card-flex-col">
-                      <div>
-                        <div class="card-top-row">
-                          <span class="af-venue-badge">${esc(d.category)}</span>
-                          <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(d.version)}</span>
+        <div class="stack-list">
+          ${
+            filtered.length
+              ? filtered
+                  .map(
+                    (d) => `
+                      <article class="spot-card card-flex-col">
+                        <div>
+                          <div class="card-top-row">
+                            <span class="badge">${esc(d.category)}</span>
+                            <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(d.version)}</span>
+                          </div>
+                          <h2 class="card-title card-title-lg">${esc(d.name)}</h2>
+                          <p class="card-desc">${esc(d.description)}</p>
                         </div>
-                        <h2 class="card-title">${esc(d.name)}</h2>
-                        <p class="card-desc">${esc(d.description)}</p>
-                      </div>
-
-                      <div class="meta-strip">
-                        <span>Coverage<strong>${esc(d.coverage || "-")}</strong></span>
-                        <span>Format<strong>${esc(d.format || "-")}</strong></span>
-                        <span>Host<strong>${esc([d.size, d.host].filter(Boolean).join(" · ") || "-")}</strong></span>
-                        <span>License<strong>${esc(d.license || "-")}</strong></span>
-                      </div>
-
-                      <div class="af-bib-links" style="margin-top:0;">
-                        ${(d.links || []).map((l) => renderOutlineLink(l)).join("")}
-                      </div>
-                    </article>
-                  `
-                )
-                .join("")
-            : `<div class="empty-state">未找到匹配的数据集。</div>`
-        }
+                        <div class="meta-strip">
+                          <span>范围<strong>${esc(d.coverage || "-")}</strong></span>
+                          <span>格式<strong>${esc(d.format || "-")}</strong></span>
+                          <span>托管<strong>${esc([d.size, d.host].filter(Boolean).join(" · ") || "-")}</strong></span>
+                          <span>许可<strong>${esc(d.license || "-")}</strong></span>
+                        </div>
+                        <div class="btn-row">
+                          ${(d.links || []).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                        </div>
+                      </article>
+                    `
+                  )
+                  .join("")
+              : `<div class="spot-card empty-state">未找到匹配的数据集。</div>`
+          }
+        </div>
       </div>
     `;
   }
@@ -659,63 +903,65 @@
     });
 
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Code & Repositories</h1>
-          <p class="page-subtitle">与数据集独立呈现：开源工具包、数值求解器与论文一键复现代码仓库。</p>
+      <div>
+        <div class="page-header">
+          <div>
+            <span class="kicker">Code & Repositories</span>
+            <h1 class="page-title">开源代码、求解器与论文复现包</h1>
+            <p class="page-subtitle">与数据集独立呈现，集中索引开源工具包、算法求解器与发表论文的一键复现仓库。</p>
+          </div>
+          <span class="badge font-mono">${filtered.length} / ${code.length} Repos</span>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${code.length}</span>
-      </div>
 
-      <div class="toolbar">
-        <div class="filter-pills">
-          ${types
-            .map(
-              (t) =>
-                `<button type="button" class="filter-pill ${state.filters.codeType === t ? "is-active" : ""}" data-filter-group="codeType" data-filter-value="${esc(t)}">${esc(t)}</button>`
-            )
-            .join("")}
+        <div class="toolbar">
+          <div class="filter-pills">
+            ${types
+              .map(
+                (t) =>
+                  `<button type="button" class="filter-pill ${state.filters.codeType === t ? "is-active" : ""}" data-filter-group="codeType" data-filter-value="${esc(t)}">${esc(t)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="filter-input-wrap">
+            <span class="filter-input-icon">${icon("search")}</span>
+            <input type="text" class="filter-input" data-query-key="codeQuery" value="${esc(state.filters.codeQuery)}" placeholder="搜索代码库或编程语言…" />
+          </div>
         </div>
-        <div class="filter-input-wrap">
-          <span class="filter-input-icon">${icon("search")}</span>
-          <input type="text" class="filter-input" data-query-key="codeQuery" value="${esc(state.filters.codeQuery)}" placeholder="Filter repositories…" />
+
+        <div class="grid-2">
+          ${
+            filtered.length
+              ? filtered
+                  .map(
+                    (c) => `
+                      <article class="spot-card card-flex-col">
+                        <div>
+                          <div class="card-top-row">
+                            <span class="badge">${esc(c.type)}</span>
+                            <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(c.version || "")}</span>
+                          </div>
+                          <h2 class="card-title font-mono text-accent" style="display:flex;align-items:center;gap:7px;">
+                            ${icon("repo")}
+                            <span>${esc(c.name)}</span>
+                          </h2>
+                          <p class="card-desc">${esc(c.description)}</p>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                          <div class="chip-row">
+                            ${c.language ? `<span class="chip font-mono">${esc(c.language)}</span>` : ""}
+                            ${(c.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+                          </div>
+                          <div class="btn-row" style="padding-top:10px;border-top:1px solid var(--border);">
+                            ${(c.links || []).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                          </div>
+                        </div>
+                      </article>
+                    `
+                  )
+                  .join("")
+              : `<div class="spot-card empty-state" style="grid-column:1/-1;">未找到匹配的代码仓库。</div>`
+          }
         </div>
-      </div>
-
-      <div class="grid-2">
-        ${
-          filtered.length
-            ? filtered
-                .map(
-                  (c) => `
-                    <article class="af-card af-card-hover card-flex-col">
-                      <div>
-                        <div class="card-top-row">
-                          <span class="af-venue-badge">${esc(c.type)}</span>
-                          <span class="font-mono text-muted" style="font-size:0.78rem;">${esc(c.version || "")}</span>
-                        </div>
-                        <h2 class="card-title font-mono text-accent" style="display:flex;align-items:center;gap:7px;">
-                          ${icon("repo")}
-                          <span>${esc(c.name)}</span>
-                        </h2>
-                        <p class="card-desc">${esc(c.description)}</p>
-                      </div>
-
-                      <div style="display:flex;flex-direction:column;gap:10px;">
-                        <div class="chip-row">
-                          ${c.language ? `<span class="chip font-mono">${esc(c.language)}</span>` : ""}
-                          ${(c.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
-                        </div>
-                        <div class="af-bib-links" style="margin-top:0;">
-                          ${(c.links || []).map((l) => renderOutlineLink(l)).join("")}
-                        </div>
-                      </div>
-                    </article>
-                  `
-                )
-                .join("")
-            : `<div class="empty-state" style="grid-column:1/-1;">未找到匹配的代码仓库。</div>`
-        }
       </div>
     `;
   }
@@ -734,102 +980,474 @@
     });
 
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">Resources</h1>
-          <p class="page-subtitle">搜集整理的文献精读清单、方法笔记、公开数据库索引与科研工具模板。</p>
+      <div>
+        <div class="page-header">
+          <div>
+            <span class="kicker">Curated Resources</span>
+            <h1 class="page-title">搜集的学术资料与笔记</h1>
+            <p class="page-subtitle">长期积累的方法精读清单、模型推导笔记、公开数据库导航与科研工具模板。</p>
+          </div>
+          <span class="badge font-mono">${filtered.length} / ${resources.length} Items</span>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${resources.length}</span>
-      </div>
 
-      <div class="toolbar">
-        <div class="filter-pills">
-          ${categories
-            .map(
-              (c) =>
-                `<button type="button" class="filter-pill ${state.filters.resourceCat === c ? "is-active" : ""}" data-filter-group="resourceCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
-            )
-            .join("")}
+        <div class="toolbar">
+          <div class="filter-pills">
+            ${categories
+              .map(
+                (c) =>
+                  `<button type="button" class="filter-pill ${state.filters.resourceCat === c ? "is-active" : ""}" data-filter-group="resourceCat" data-filter-value="${esc(c)}">${esc(c)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="filter-input-wrap">
+            <span class="filter-input-icon">${icon("search")}</span>
+            <input type="text" class="filter-input" data-query-key="resourceQuery" value="${esc(state.filters.resourceQuery)}" placeholder="搜索资料标题或关键词…" />
+          </div>
         </div>
-        <div class="filter-input-wrap">
-          <span class="filter-input-icon">${icon("search")}</span>
-          <input type="text" class="filter-input" data-query-key="resourceQuery" value="${esc(state.filters.resourceQuery)}" placeholder="Search resources…" />
-        </div>
-      </div>
 
-      <div class="af-resource-list">
-        ${
-          filtered.length
-            ? filtered
-                .map(
-                  (r) => `
-                    <article class="af-resource-item">
-                      <div class="af-resource-meta">
-                        <span class="af-venue-badge">${esc(r.category)}</span>
-                        <span class="font-mono">${esc([r.format, r.updated].filter(Boolean).join(" · "))}</span>
-                      </div>
-                      <h2 class="af-resource-title">${esc(r.title)}</h2>
-                      <p class="card-desc">${esc(r.description)}</p>
-                      <div class="af-bib-links">
-                        ${(r.links || []).map((l) => renderOutlineLink(l)).join("")}
-                      </div>
-                    </article>
-                  `
-                )
-                .join("")
-            : `<div class="empty-state">未找到符合条件的资料条目。</div>`
-        }
+        <div class="grid-2">
+          ${
+            filtered.length
+              ? filtered
+                  .map(
+                    (r) => `
+                      <article class="spot-card card-flex-col">
+                        <div>
+                          <div class="card-top-row">
+                            <span class="badge">${esc(r.category)}</span>
+                            <span class="font-mono text-muted" style="font-size:0.78rem;">${esc([r.format, r.updated].filter(Boolean).join(" · "))}</span>
+                          </div>
+                          <h2 class="card-title card-title-lg">${esc(r.title)}</h2>
+                          <p class="card-desc">${esc(r.description)}</p>
+                          ${Array.isArray(r.tags) && r.tags.length ? `<div class="chip-row" style="margin-top:12px;">${r.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+                        </div>
+                        <div class="btn-row" style="padding-top:12px;border-top:1px solid var(--border);">
+                          ${(r.links || []).map((l) => renderLinkBtn(l, "btn-sm")).join("")}
+                        </div>
+                      </article>
+                    `
+                  )
+                  .join("")
+              : `<div class="spot-card empty-state" style="grid-column:1/-1;">未找到符合条件的资料条目。</div>`
+          }
+        </div>
       </div>
     `;
   }
 
   function renderCV() {
-    const { cv } = data();
+    const { cv, profile } = data();
     return `
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">CV</h1>
-          <p class="page-subtitle">
-            ${esc(cv.updated || "")}${cv.pdfUrl ? ` · 固定直链路径：<span class="font-mono">${esc(cv.pdfUrl)}</span>` : ""}
-          </p>
+      <div>
+        <div class="spot-card" style="margin-bottom:18px;">
+          <div class="page-header" style="margin-bottom:0;align-items:center;">
+            <div>
+              <span class="kicker">Curriculum Vitae</span>
+              <h1 class="page-title">${esc(profile.name || "Your Name")} · 个人简历</h1>
+              <p class="page-subtitle">
+                ${esc(cv.updated || "")}${cv.pdfUrl ? ` · 固定直链路径：<span class="font-mono">${esc(cv.pdfUrl)}</span>` : ""}
+              </p>
+            </div>
+            <div class="btn-row no-print">
+              ${
+                cv.pdfUrl
+                  ? `<a class="btn btn-primary" href="${esc(cv.pdfUrl)}" target="_blank" rel="noopener noreferrer">${icon("download")} ${esc(cv.pdfLabel || "下载 CV (PDF)")}</a>`
+                  : ""
+              }
+              <button type="button" class="btn" data-action="print-cv">${icon("print")} 打印网页版</button>
+            </div>
+          </div>
         </div>
-        <div class="af-bib-links no-print" style="margin-top:0;">
-          ${
-            cv.pdfUrl
-              ? `<a class="af-btn af-btn-solid" href="${esc(cv.pdfUrl)}" target="_blank" rel="noopener noreferrer">${icon("download")} ${esc(cv.pdfLabel || "下载 CV (PDF)")}</a>`
-              : ""
-          }
-          <button type="button" class="af-btn af-btn-regular" data-action="print-cv">${icon("print")} 打印网页版</button>
-        </div>
-      </div>
 
-      <div class="stack-list">
-        ${(cv.sections || [])
-          .map(
-            (sec) => `
-              <section class="af-card">
-                <h2 class="cv-section-title">${esc(sec.title)}</h2>
-                <div class="cv-items">
-                  ${(sec.items || [])
-                    .map(
-                      (item) => `
-                        <div class="cv-row">
-                          <div><span class="cv-period-badge">${esc(item.period || "")}</span></div>
-                          <div>
-                            <div class="cv-role">${esc(item.role)}${item.org ? ` <span class="cv-org">· ${esc(item.org)}</span>` : ""}</div>
-                            ${item.detail ? `<div class="cv-detail">${esc(item.detail)}</div>` : ""}
+        <div class="stack-list">
+          ${(cv.sections || [])
+            .map(
+              (sec) => `
+                <section class="spot-card">
+                  <h2 class="cv-section-title">${esc(sec.title)}</h2>
+                  <div class="cv-items">
+                    ${(sec.items || [])
+                      .map(
+                        (item) => `
+                          <div class="cv-row">
+                            <div><span class="cv-period-badge">${esc(item.period || "")}</span></div>
+                            <div>
+                              <div class="cv-role">${esc(item.role)}${item.org ? ` <span class="cv-org">· ${esc(item.org)}</span>` : ""}</div>
+                              ${item.detail ? `<div class="cv-detail">${esc(item.detail)}</div>` : ""}
+                            </div>
                           </div>
-                        </div>
-                      `
-                    )
-                    .join("")}
-                </div>
-              </section>
-            `
-          )
-          .join("")}
+                        `
+                      )
+                      .join("")}
+                  </div>
+                </section>
+              `
+            )
+            .join("")}
+        </div>
       </div>
     `;
+  }
+
+  /* ================= Interactive Animations (Typewriter / Tilt / Constellation / BgCanvas) ================= */
+  function stopPageAnimations() {
+    if (graphRafId) {
+      cancelAnimationFrame(graphRafId);
+      graphRafId = null;
+    }
+    if (typewriterTimer) {
+      clearTimeout(typewriterTimer);
+      typewriterTimer = null;
+    }
+  }
+
+  function startTypewriter() {
+    const target = document.getElementById("typewriterTarget");
+    if (!target || REDUCED_MOTION) return;
+    const phrases = (data().profile.interests || []).filter(Boolean);
+    if (phrases.length <= 1) return;
+
+    let pIdx = 0;
+    let charIdx = phrases[0].length;
+    let deleting = false;
+
+    function step() {
+      const current = phrases[pIdx];
+      if (!deleting) {
+        if (charIdx < current.length) {
+          charIdx++;
+          target.textContent = current.slice(0, charIdx);
+          typewriterTimer = setTimeout(step, 62);
+        } else {
+          deleting = true;
+          typewriterTimer = setTimeout(step, 2100);
+        }
+      } else {
+        if (charIdx > 0) {
+          charIdx--;
+          target.textContent = current.slice(0, charIdx);
+          typewriterTimer = setTimeout(step, 34);
+        } else {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+          typewriterTimer = setTimeout(step, 280);
+        }
+      }
+    }
+
+    typewriterTimer = setTimeout(() => {
+      deleting = true;
+      step();
+    }, 2200);
+  }
+
+  function bindTiltCard() {
+    const card = document.getElementById("tiltCard");
+    if (!card || REDUCED_MOTION) return;
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 12;
+      const ry = (px - 0.5) * 12;
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+      card.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  }
+
+  function initConstellationCanvas() {
+    const canvas = document.getElementById("constellationCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const { nodes: rawNodes, edges } = buildGraphModel();
+
+    const typeColors = {
+      Field: "#38bdf8",
+      Paper: "#a78bfa",
+      Data: "#34d399",
+      Code: "#fbbf24",
+      Resource: "#fb7185"
+    };
+
+    const nodes = rawNodes.map((n, i) => ({
+      ...n,
+      phase: i * 1.15,
+      ox: 0,
+      oy: 0,
+      cx: 0,
+      cy: 0
+    }));
+
+    const mouse = { x: -999, y: -999 };
+    let hovered = null;
+    let dragging = null;
+    let dragMoved = false;
+
+    function selectNode(node) {
+      state.selectedNodeId = node.id;
+      const inspector = document.getElementById("graphInspector");
+      if (inspector) inspector.innerHTML = renderInspectorContent(node);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      for (const n of nodes) {
+        if (Math.hypot(mx - n.cx, my - n.cy) <= n.r + 14) {
+          dragging = n;
+          dragMoved = false;
+          selectNode(n);
+          if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+          break;
+        }
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      mouse.x = mx;
+      mouse.y = my;
+      if (dragging) {
+        dragMoved = true;
+        dragging.ox = Math.max(28, Math.min(rect.width - 28, mx)) - dragging.x * rect.width;
+        dragging.oy = Math.max(36, Math.min(rect.height - 28, my)) - dragging.y * rect.height;
+      }
+    });
+
+    const releaseDrag = () => {
+      dragging = null;
+    };
+    canvas.addEventListener("pointerup", releaseDrag);
+    canvas.addEventListener("pointercancel", releaseDrag);
+    canvas.addEventListener("mouseleave", () => {
+      mouse.x = -999;
+      mouse.y = -999;
+      dragging = null;
+    });
+
+    let t = 0;
+    function draw() {
+      if (document.hidden) {
+        graphRafId = requestAnimationFrame(draw);
+        return;
+      }
+      t += REDUCED_MOTION ? 0 : 0.014;
+      const rect = canvas.getBoundingClientRect();
+      const tw = Math.max(1, Math.round(rect.width * dpr));
+      const th = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = getTheme() === "dark";
+
+      nodes.forEach((n) => {
+        let bx = n.x * w + n.ox + (REDUCED_MOTION ? 0 : Math.cos(t + n.phase) * 7);
+        let by = n.y * h + n.oy + (REDUCED_MOTION ? 0 : Math.sin(t * 1.15 + n.phase) * 6);
+        if (dragging !== n && mouse.x > 0) {
+          const dx = mouse.x - bx;
+          const dy = mouse.y - by;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 120 && dist > 1) {
+            const pull = (1 - dist / 120) * 11;
+            bx += (dx / dist) * pull;
+            by += (dy / dist) * pull;
+          }
+        }
+        n.cx = bx;
+        n.cy = by;
+      });
+
+      hovered = dragging;
+      if (!hovered && mouse.x > 0) {
+        for (const n of nodes) {
+          if (Math.hypot(mouse.x - n.cx, mouse.y - n.cy) <= n.r + 14) {
+            hovered = n;
+            break;
+          }
+        }
+      }
+      canvas.style.cursor = dragging ? "grabbing" : hovered ? "pointer" : "default";
+
+      // Draw edges
+      edges.forEach(([aId, bId]) => {
+        const a = nodes.find((n) => n.id === aId);
+        const b = nodes.find((n) => n.id === bId);
+        if (!a || !b) return;
+        const active =
+          (hovered && (hovered.id === aId || hovered.id === bId)) ||
+          state.selectedNodeId === aId ||
+          state.selectedNodeId === bId;
+        ctx.beginPath();
+        ctx.moveTo(a.cx, a.cy);
+        ctx.lineTo(b.cx, b.cy);
+        ctx.strokeStyle = active
+          ? isDark
+            ? "rgba(129, 140, 248, 0.72)"
+            : "rgba(79, 70, 229, 0.62)"
+          : isDark
+          ? "rgba(148, 163, 184, 0.22)"
+          : "rgba(100, 116, 139, 0.25)";
+        ctx.lineWidth = active ? 1.8 : 1;
+        ctx.stroke();
+      });
+
+      // Mouse proximity luminous threads
+      if (mouse.x > 0 && !dragging) {
+        nodes.forEach((n) => {
+          const d = Math.hypot(mouse.x - n.cx, mouse.y - n.cy);
+          if (d < 135) {
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(n.cx, n.cy);
+            ctx.strokeStyle = isDark
+              ? `rgba(56, 189, 248, ${(1 - d / 135) * 0.42})`
+              : `rgba(79, 70, 229, ${(1 - d / 135) * 0.30})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+      }
+
+      // Draw nodes & labels
+      nodes.forEach((n) => {
+        const color = typeColors[n.type] || "#818cf8";
+        const isSel = state.selectedNodeId === n.id;
+        const isHov = hovered && hovered.id === n.id;
+
+        if (isSel || isHov) {
+          ctx.beginPath();
+          ctx.arc(n.cx, n.cy, n.r + 8, 0, Math.PI * 2);
+          ctx.fillStyle = color + "33";
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(n.cx, n.cy, isHov || isSel ? n.r + 1.5 : n.r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        ctx.font = '600 12px ui-sans-serif, system-ui, "PingFang SC", sans-serif';
+        ctx.fillStyle = isDark ? "#e2e8f0" : "#0f172a";
+        ctx.textAlign = "center";
+        ctx.fillText(n.label, n.cx, n.cy + n.r + 16);
+      });
+
+      graphRafId = requestAnimationFrame(draw);
+    }
+
+    draw();
+  }
+
+  function initBgCanvas() {
+    const canvas = document.getElementById("bgCanvas");
+    if (!canvas || REDUCED_MOTION) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const particles = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.00022,
+      vy: (Math.random() - 0.5) * 0.00022,
+      r: 1.1 + Math.random() * 1.4
+    }));
+
+    const pointer = { x: -999, y: -999 };
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      },
+      { passive: true }
+    );
+    window.addEventListener("pointerleave", () => {
+      pointer.x = -999;
+      pointer.y = -999;
+    });
+
+    function draw() {
+      if (document.hidden) {
+        bgRafId = requestAnimationFrame(draw);
+        return;
+      }
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const tw = Math.max(1, Math.round(w * dpr));
+      const th = Math.max(1, Math.round(h * dpr));
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const isDark = getTheme() === "dark";
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > 1) p.vx *= -1;
+        if (p.y < 0 || p.y > 1) p.vy *= -1;
+      }
+
+      // Draw subtle inter-particle threads
+      for (let i = 0; i < particles.length; i++) {
+        const ax = particles[i].x * w;
+        const ay = particles[i].y * h;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const bx = particles[j].x * w;
+          const by = particles[j].y * h;
+          const d = Math.hypot(ax - bx, ay - by);
+          if (d < 135) {
+            const alpha = (1 - d / 135) * (isDark ? 0.14 : 0.10);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.strokeStyle = isDark ? `rgba(129, 140, 248, ${alpha})` : `rgba(79, 70, 229, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        if (pointer.x > 0) {
+          const pd = Math.hypot(ax - pointer.x, ay - pointer.y);
+          if (pd < 155) {
+            const alpha = (1 - pd / 155) * (isDark ? 0.24 : 0.16);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = isDark ? `rgba(56, 189, 248, ${alpha})` : `rgba(2, 132, 199, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(ax, ay, particles[i].r, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? "rgba(165, 180, 252, 0.34)" : "rgba(79, 70, 229, 0.22)";
+        ctx.fill();
+      }
+
+      bgRafId = requestAnimationFrame(draw);
+    }
+
+    draw();
   }
 
   /* ================= Global Ctrl+K Search ================= */
@@ -901,7 +1519,7 @@
     if (state.searchIndex >= items.length) state.searchIndex = 0;
 
     if (!items.length) {
-      container.innerHTML = `<div class="empty-state" style="padding:24px 12px;">未找到匹配内容。</div>`;
+      container.innerHTML = `<div class="empty-state" style="padding:26px 12px;">未找到匹配内容。</div>`;
       return;
     }
 
@@ -913,7 +1531,7 @@
               <div class="search-item-title">${esc(item.title)}</div>
               <div class="search-item-sub">${esc(item.sub)}</div>
             </div>
-            <span class="af-venue-badge">${esc(item.badge)}</span>
+            <span class="badge">${esc(item.badge)}</span>
           </button>
         `
       )
@@ -947,18 +1565,21 @@
   }
 
   /* ================= Main Render Cycle ================= */
-  function renderMain() {
+  let lastAnimatedRoute = null;
+
+  function renderMain(animateRoute) {
+    stopPageAnimations();
     const main = document.getElementById("siteMain");
     const { profile } = data();
     const baseName = profile.name || "Academic Homepage";
     const routeTitles = {
       home: profile.siteTitle || baseName,
-      research: `Research | ${baseName}`,
-      teaching: `Teaching | ${baseName}`,
-      data: `Data | ${baseName}`,
-      code: `Code | ${baseName}`,
-      resources: `Resources | ${baseName}`,
-      cv: `CV | ${baseName}`
+      research: `Research · ${baseName}`,
+      teaching: `Teaching · ${baseName}`,
+      data: `Data · ${baseName}`,
+      code: `Code · ${baseName}`,
+      resources: `Resources · ${baseName}`,
+      cv: `CV · ${baseName}`
     };
     document.title = routeTitles[state.route] || routeTitles.home;
 
@@ -972,23 +1593,72 @@
       case "cv": html = renderCV(); break;
       default: html = renderHome();
     }
-    main.innerHTML = `<div class="container">${html}</div>`;
+    const shouldAnimate = animateRoute && lastAnimatedRoute !== null && lastAnimatedRoute !== state.route;
+    lastAnimatedRoute = state.route;
+    main.innerHTML = `<div class="container${shouldAnimate ? " page-enter" : ""}">${html}</div>`;
+
+    if (state.route === "home") {
+      startTypewriter();
+      bindTiltCard();
+      initConstellationCanvas();
+    }
   }
 
   function renderApp() {
     renderHeader();
-    renderMain();
+    renderMain(true);
     renderFooter();
   }
 
-  /* ================= Event Delegation ================= */
+  /* ================= Global Spotlight + Scroll + Events ================= */
+  function bindGlobalSpotlight() {
+    if (REDUCED_MOTION) return;
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        const cards = document.querySelectorAll(".spot-card");
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          const rect = card.getBoundingClientRect();
+          const near =
+            e.clientX >= rect.left - 240 &&
+            e.clientX <= rect.right + 240 &&
+            e.clientY >= rect.top - 240 &&
+            e.clientY <= rect.bottom + 240;
+          if (near) {
+            card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+            card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+            card.style.setProperty("--spot-opacity", "1");
+          } else if (card.style.getPropertyValue("--spot-opacity") === "1") {
+            card.style.setProperty("--spot-opacity", "0");
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  function bindScrollEffects() {
+    const onScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      const bar = document.getElementById("scrollProgress");
+      if (bar) bar.style.width = `${pct}%`;
+      const header = document.getElementById("siteHeader");
+      if (header) header.classList.toggle("is-scrolled", scrollTop > 24);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
   function bindEvents() {
     document.addEventListener("click", (e) => {
       const actionEl = e.target.closest("[data-action]");
       if (actionEl) {
         const action = actionEl.getAttribute("data-action");
         if (action === "toggle-theme") {
-          toggleTheme();
+          toggleTheme(e, actionEl);
           return;
         }
         if (action === "toggle-menu") {
@@ -1043,7 +1713,7 @@
         return;
       }
 
-      if (!e.target.closest("a, button, input")) {
+      if (!e.target.closest("a, button, input, canvas")) {
         const routeEl = e.target.closest("[data-route]");
         if (routeEl) {
           navigate(routeEl.getAttribute("data-route"));
@@ -1115,6 +1785,10 @@
       state.mobileMenuOpen = false;
       renderApp();
     });
+
+    window.addEventListener("resize", () => {
+      updateNavIndicator();
+    });
   }
 
   /* ================= Bootstrap ================= */
@@ -1122,9 +1796,9 @@
     state.route = parseHashRoute();
     renderApp();
     bindEvents();
-    requestAnimationFrame(() => {
-      document.documentElement.classList.add("theme-ready");
-    });
+    bindGlobalSpotlight();
+    bindScrollEffects();
+    initBgCanvas();
   }
 
   if (document.readyState === "loading") {

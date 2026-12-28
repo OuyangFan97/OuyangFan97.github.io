@@ -41,7 +41,7 @@ window.SITE_DATA.profile = {
   socials: [
     { label: "Email", icon: "mail", url: "mailto:yourname@university.edu" },
     { label: "Google Scholar", icon: "scholar", url: "https://scholar.google.com/" },
-    { label: "GitHub", icon: "github", url: "https://github.com/" },
+    { label: "GitHub", icon: "github", url: "https://github.com/OuyangFan97" },
     { label: "ORCID", icon: "orcid", url: "https://orcid.org/" },
     { label: "SSRN", icon: "link", url: "https://www.ssrn.com/" }
   ],

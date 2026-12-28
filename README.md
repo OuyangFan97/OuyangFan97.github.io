@@ -1,13 +1,17 @@
-# 学者个人主页（al-folio 经典学术风 · 数据与外观分离）
+# 学者个人主页（Aurora Spotlight Pro · 数据与外观分离）
+
+线上主页：https://ouyangfan97.github.io/
+GitHub 仓库：https://github.com/OuyangFan97/OuyangFan97.github.io
 
 本网站采用**纯静态零构建架构**，无需安装 Node/Ruby/Jekyll/Hugo 即可本地预览和发布到 GitHub Pages。
 
 ## 核心特点
 - **7 个独立板块**：`Home`、`Research`、`Teaching`、`Data`、`Code`、`Resources`、`CV`（Data 与 Code 完全独立）
-- **一键深浅色切换**：自动跟随系统偏好并记住访客手动选择，首屏无闪烁
+- **一键深浅色涟漪切换**：支持圆形光波扩散转场，自动记住访客选择，首屏无闪烁
+- **高质感动态交互**：流动极光 + 交互星尘背景、双层发光边框聚光灯、灵动岛液态滑块、3D 镜面微倾头像、数据驱动可拖拽研究星图
 - **全站 `Ctrl+K` 快捷搜索**：支持键盘上下键跨论文、数据集、代码、课程与资料快速检索
 - **论文交互**：支持分类/关键词筛选、摘要折叠展开、BibTeX 展开与一键复制
-- **数据与外观彻底解耦**：日常维护只需修改 `data/` 下的内容文件和上传附件到 `files/`；默认使用高还原 `al-folio` 皮肤（`assets/css/theme-alfolio.css`），同时保留了 `theme-bento.css` 供随时切换
+- **数据与外观彻底解耦**：日常维护只需修改 `data/` 下的内容文件和上传附件到 `files/`；当前使用 `assets/css/theme-aurora.css`，同时保留了 `theme-alfolio.css` 和 `theme-bento.css` 供随时切换
 
 ---
 
@@ -33,9 +37,10 @@ Website/
 │   └── resources/              # 放自整理的资料 PDF、数据变量字典
 └── assets/                     # 样式与渲染脚本（未来换皮肤只换 theme-*.css）
     ├── css/
-    │   ├── theme-alfolio.css   # al-folio 经典学术风浅色（紫）/ 深色（青）主题变量
-    │   ├── theme-bento.css     # 保留的 Bento 风格主题变量
-    │   └── base.css            # al-folio 响应式排版与组件样式
+    │   ├── theme-aurora.css    # Aurora Spotlight Pro（当前使用）
+    │   ├── theme-alfolio.css   # 保留的 al-folio 主题变量
+    │   ├── theme-bento.css     # 保留的 Bento 主题变量
+    │   └── base.css            # 响应式布局、灵动岛与聚光灯组件样式
     └── js/
         └── app.js              # 渲染与交互引擎
 ```

@@ -5,34 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academic Homepage</title>
   <meta name="description" content="Academic personal website: Research, Teaching, Data, Code, Resources, and CV." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b509ac'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EA%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EA%3C/text%3E%3C/svg%3E" />
 
-  <!-- 首屏无闪烁深浅色初始化（默认浅色，保留访客切换记录） -->
+  <!-- 首屏无闪烁深浅色初始化（默认深色极光，自动记忆访客切换偏好） -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem("academic-site-theme");
-        document.documentElement.setAttribute("data-theme", saved || "light");
+        document.documentElement.setAttribute("data-theme", saved || "dark");
       } catch (_e) {
-        document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.setAttribute("data-theme", "dark");
       }
     })();
   </script>
 
-  <!-- 主题皮肤层：当前为 al-folio 经典学术风；也可换回 theme-bento.css -->
-  <link rel="stylesheet" href="assets/css/theme-alfolio.css?v=20261228-2" />
-  <!-- 通用布局与组件层 -->
-  <link rel="stylesheet" href="assets/css/base.css?v=20261228-2" />
+  <!-- 主题皮肤层：当前为 Aurora Spotlight Pro；同目录仍保留 theme-alfolio.css 与 theme-bento.css -->
+  <link rel="stylesheet" href="assets/css/theme-aurora.css" />
+  <!-- 布局与双层聚光灯交互层 -->
+  <link rel="stylesheet" href="assets/css/base.css" />
 </head>
 <body>
+  <!-- 顶部极光阅读进度条 -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 流动极光背景层 + 星尘连线画布 -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="aurora-orb aurora-orb-3"></div>
+  </div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
   <header id="siteHeader" class="site-header"></header>
 
   <main id="siteMain" class="site-main" aria-live="polite">
     <div style="max-width:680px;margin:48px auto;padding:24px;border:1px solid #d4d4d8;border-radius:14px;font-family:system-ui,sans-serif;line-height:1.7;color:#1e293b;background:#fff;">
       <h2 style="margin:0 0 8px;font-size:18px;">正在加载页面…</h2>
       <p style="margin:0;font-size:14px;color:#475569;">
-        如果你一直看到这段提示，说明当前打开方式（如 IDE 内置预览器）拦截了同目录下的 <code>assets/</code> 与 <code>data/</code> 文件。
-        请在资源管理器中对 <code>index.html</code> <strong>右键 → 打开方式 → Chrome / Edge 浏览器</strong>，或在目录运行 <code>python -m http.server 8000</code> 后访问 <code>http://localhost:8000</code>。
+        如果你一直看到这段提示，说明当前预览窗口拦截了同目录下的 <code>assets/</code> 与 <code>data/</code> 文件。
+        请在资源管理器中对 <code>index.html</code> <strong>右键 → 打开方式 → Chrome / Edge 浏览器</strong>打开。
       </p>
     </div>
   </main>
@@ -62,15 +73,15 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- 数据层：日常维护只需修改 data/ 目录中的文件 -->
-  <script src="data/profile.js?v=20261228-2"></script>
-  <script src="data/research.js?v=20261228-2"></script>
-  <script src="data/teaching.js?v=20261228-2"></script>
-  <script src="data/datasets.js?v=20261228-2"></script>
-  <script src="data/code.js?v=20261228-2"></script>
-  <script src="data/resources.js?v=20261228-2"></script>
-  <script src="data/cv.js?v=20261228-2"></script>
+  <script src="data/profile.js"></script>
+  <script src="data/research.js"></script>
+  <script src="data/teaching.js"></script>
+  <script src="data/datasets.js"></script>
+  <script src="data/code.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/cv.js"></script>
 
   <!-- 渲染与交互引擎 -->
-  <script src="assets/js/app.js?v=20261228-2"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
