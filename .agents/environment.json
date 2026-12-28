@@ -1,0 +1,9 @@
+{
+  "install": "(command -v python3 >/dev/null 2>&1 || (sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y python3)) && test -f index.html && test -f .nojekyll && if command -v node >/dev/null 2>&1; then for f in data/*.js assets/js/*.js; do node --check \"$f\" || exit 1; done; fi",
+  "terminals": [
+    {
+      "name": "Preview Server",
+      "command": "python3 -m http.server 8000"
+    }
+  ]
+}
