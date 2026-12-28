@@ -7,12 +7,15 @@
   <meta name="description" content="Academic personal website: Research, Teaching, Data, Code, Resources, and CV." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EA%3C/text%3E%3C/svg%3E" />
 
-  <!-- 首屏无闪烁深浅色初始化（默认深色极光，自动记忆访客切换偏好） -->
+  <!-- 首屏无闪烁深浅色初始化（默认深邃宇宙，支持 ?theme=light/dark 参数与访客记忆） -->
   <script>
     (function () {
       try {
+        var params = new URLSearchParams(window.location.search);
+        var forced = params.get("theme");
         var saved = localStorage.getItem("academic-site-theme");
-        document.documentElement.setAttribute("data-theme", saved || "dark");
+        var theme = (forced === "light" || forced === "dark") ? forced : (saved || "dark");
+        document.documentElement.setAttribute("data-theme", theme);
       } catch (_e) {
         document.documentElement.setAttribute("data-theme", "dark");
       }

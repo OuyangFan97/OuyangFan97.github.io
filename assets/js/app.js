@@ -581,11 +581,11 @@
             <div class="constellation-canvas-box">
               <canvas id="constellationCanvas"></canvas>
               <div class="graph-legend">
-                <span class="legend-pill" style="color:#38bdf8;">● Field</span>
-                <span class="legend-pill" style="color:#a78bfa;">● Paper</span>
-                <span class="legend-pill" style="color:#34d399;">● Data</span>
-                <span class="legend-pill" style="color:#fbbf24;">● Code</span>
-                <span class="legend-pill" style="color:#fb7185;">● Resource</span>
+                <span class="legend-pill" style="color:var(--node-field);">● Field</span>
+                <span class="legend-pill" style="color:var(--node-paper);">● Paper</span>
+                <span class="legend-pill" style="color:var(--node-data);">● Data</span>
+                <span class="legend-pill" style="color:var(--node-code);">● Code</span>
+                <span class="legend-pill" style="color:var(--node-resource);">● Resource</span>
               </div>
             </div>
             <div class="graph-inspector" id="graphInspector">
@@ -743,7 +743,7 @@
                         <div class="card-top-row">
                           <div class="chip-row">
                             <span class="badge">${esc(p.category)}</span>
-                            ${p.status ? `<span class="badge badge-subtle">${esc(p.status)}</span>` : ""}
+                            ${p.status && p.status !== p.category ? `<span class="badge badge-subtle">${esc(p.status)}</span>` : ""}
                           </div>
                           <span class="font-mono text-muted" style="font-size:0.8rem;">${esc(p.year)}</span>
                         </div>
@@ -1166,12 +1166,19 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const { nodes: rawNodes, edges } = buildGraphModel();
 
-    const typeColors = {
+    const darkNodeColors = {
       Field: "#38bdf8",
       Paper: "#a78bfa",
       Data: "#34d399",
       Code: "#fbbf24",
       Resource: "#fb7185"
+    };
+    const lightNodeColors = {
+      Field: "#1e4e8c",
+      Paper: "#6b3fa0",
+      Data: "#0f766e",
+      Code: "#b45309",
+      Resource: "#b91c48"
     };
 
     const nodes = rawNodes.map((n, i) => ({
@@ -1297,10 +1304,10 @@
         ctx.strokeStyle = active
           ? isDark
             ? "rgba(129, 140, 248, 0.72)"
-            : "rgba(79, 70, 229, 0.62)"
+            : "rgba(39, 76, 119, 0.65)"
           : isDark
           ? "rgba(148, 163, 184, 0.22)"
-          : "rgba(100, 116, 139, 0.25)";
+          : "rgba(60, 70, 87, 0.24)";
         ctx.lineWidth = active ? 1.8 : 1;
         ctx.stroke();
       });
@@ -1315,7 +1322,7 @@
             ctx.lineTo(n.cx, n.cy);
             ctx.strokeStyle = isDark
               ? `rgba(56, 189, 248, ${(1 - d / 135) * 0.42})`
-              : `rgba(79, 70, 229, ${(1 - d / 135) * 0.30})`;
+              : `rgba(15, 118, 110, ${(1 - d / 135) * 0.34})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -1323,8 +1330,9 @@
       }
 
       // Draw nodes & labels
+      const typeColors = isDark ? darkNodeColors : lightNodeColors;
       nodes.forEach((n) => {
-        const color = typeColors[n.type] || "#818cf8";
+        const color = typeColors[n.type] || (isDark ? "#818cf8" : "#274c77");
         const isSel = state.selectedNodeId === n.id;
         const isHov = hovered && hovered.id === n.id;
 
@@ -1354,37 +1362,125 @@
 
   function initBgCanvas() {
     const canvas = document.getElementById("bgCanvas");
-    if (!canvas || REDUCED_MOTION) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const particles = Array.from({ length: 34 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00022,
-      vy: (Math.random() - 0.5) * 0.00022,
-      r: 1.1 + Math.random() * 1.4
-    }));
+    // Astronomical star temperatures (cool starlight, ice blue, pale gold, soft lilac)
+    const starTints = [
+      [226, 232, 240], // crisp starlight white
+      [186, 230, 253], // blue-white giant
+      [254, 243, 199], // warm pale gold
+      [221, 214, 254], // cosmic violet-white
+      [199, 210, 254]  // indigo mist star
+    ];
 
-    const pointer = { x: -999, y: -999 };
+    // Layer 1: Deep distant star dust (185 micro-stars, with subtle Milky Way diagonal clustering)
+    const deepStars = Array.from({ length: 185 }, (_, i) => {
+      const tint = starTints[Math.floor(Math.random() * starTints.length)];
+      const inBand = i < 65;
+      const bandT = Math.random();
+      const spread = (Math.random() - 0.5) * 0.26 + (Math.random() - 0.5) * 0.16;
+      const x = inBand ? Math.max(0, Math.min(1, bandT + spread * 0.5)) : Math.random();
+      const y = inBand ? Math.max(0, Math.min(1, 0.14 + bandT * 0.72 + spread)) : Math.random();
+      return {
+        x,
+        y,
+        r: 0.45 + Math.random() * 0.7,
+        baseAlpha: (inBand ? 0.22 : 0.16) + Math.random() * 0.40,
+        twinkleSpeed: 0.008 + Math.random() * 0.022,
+        phase: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.000035,
+        vy: (Math.random() - 0.5) * 0.000035,
+        depth: 0.25,
+        tint
+      };
+    });
+
+    // Layer 2: Mid-depth luminous stars (68 medium stars with gentle parallax + halo)
+    const midStars = Array.from({ length: 68 }, () => {
+      const tint = starTints[Math.floor(Math.random() * starTints.length)];
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.95 + Math.random() * 0.85,
+        baseAlpha: 0.35 + Math.random() * 0.45,
+        twinkleSpeed: 0.014 + Math.random() * 0.028,
+        phase: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.00008,
+        vy: (Math.random() - 0.5) * 0.00008,
+        depth: 0.65,
+        sparkle: Math.random() < 0.26,
+        tint
+      };
+    });
+
+    // Layer 3: Foreground constellation anchor stars (32 bright nodes forming fine cosmic web)
+    const anchorStars = Array.from({ length: 32 }, () => {
+      const tint = starTints[Math.floor(Math.random() * starTints.length)];
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.45 + Math.random() * 0.95,
+        baseAlpha: 0.55 + Math.random() * 0.38,
+        twinkleSpeed: 0.018 + Math.random() * 0.026,
+        phase: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.00016,
+        vy: (Math.random() - 0.5) * 0.00016,
+        depth: 1.2,
+        sparkle: Math.random() < 0.45,
+        tint
+      };
+    });
+
+    // Subtle occasional shooting star state (dark mode cosmos)
+    let meteor = null;
+    let nextMeteorFrame = 210 + Math.floor(Math.random() * 240);
+    let frame = 0;
+
+    const pointer = { x: -999, y: -999, nx: 0, ny: 0, sx: 0, sy: 0 };
     window.addEventListener(
       "pointermove",
       (e) => {
         pointer.x = e.clientX;
         pointer.y = e.clientY;
+        pointer.nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+        pointer.ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
       },
       { passive: true }
     );
     window.addEventListener("pointerleave", () => {
       pointer.x = -999;
       pointer.y = -999;
+      pointer.nx = 0;
+      pointer.ny = 0;
     });
+
+    function wrap(val) {
+      if (val < -0.02) return 1.02;
+      if (val > 1.02) return -0.02;
+      return val;
+    }
+
+    function drawStarGlint(x, y, size, colorStr) {
+      ctx.save();
+      ctx.strokeStyle = colorStr;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size, y);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     function draw() {
       if (document.hidden) {
         bgRafId = requestAnimationFrame(draw);
         return;
       }
+      frame++;
       const w = window.innerWidth;
       const h = window.innerHeight;
       const tw = Math.max(1, Math.round(w * dpr));
@@ -1395,56 +1491,241 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
+      // Smoothly ease mouse parallax
+      pointer.sx += (pointer.nx - pointer.sx) * 0.04;
+      pointer.sy += (pointer.ny - pointer.sy) * 0.04;
+
       ctx.clearRect(0, 0, w, h);
       const isDark = getTheme() === "dark";
 
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > 1) p.vx *= -1;
-        if (p.y < 0 || p.y > 1) p.vy *= -1;
-      }
+      if (isDark) {
+        // 1. Subtle diagonal Milky Way cosmic stardust band
+        ctx.save();
+        const mwGrad = ctx.createLinearGradient(0, h * 0.12, w, h * 0.85);
+        mwGrad.addColorStop(0, "rgba(30, 58, 138, 0.00)");
+        mwGrad.addColorStop(0.35, "rgba(56, 86, 178, 0.07)");
+        mwGrad.addColorStop(0.55, "rgba(99, 102, 241, 0.08)");
+        mwGrad.addColorStop(0.78, "rgba(14, 116, 144, 0.06)");
+        mwGrad.addColorStop(1, "rgba(15, 23, 42, 0.00)");
+        ctx.fillStyle = mwGrad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
 
-      // Draw subtle inter-particle threads
-      for (let i = 0; i < particles.length; i++) {
-        const ax = particles[i].x * w;
-        const ay = particles[i].y * h;
+        // 2. Render Layer 1 (Deep Distant Stars) & Layer 2 (Mid Stars)
+        const bgLayers = [deepStars, midStars];
+        for (let l = 0; l < bgLayers.length; l++) {
+          const list = bgLayers[l];
+          for (let i = 0; i < list.length; i++) {
+            const s = list[i];
+            if (!REDUCED_MOTION) {
+              s.x = wrap(s.x + s.vx);
+              s.y = wrap(s.y + s.vy);
+            }
+            const px = s.x * w - pointer.sx * 24 * s.depth;
+            const py = s.y * h - pointer.sy * 18 * s.depth;
+            const twinkle = REDUCED_MOTION
+              ? 1
+              : 0.62 + 0.38 * Math.sin(frame * s.twinkleSpeed + s.phase);
+            const alpha = Math.min(1, s.baseAlpha * twinkle);
+            const [r, g, b] = s.tint;
 
-        for (let j = i + 1; j < particles.length; j++) {
-          const bx = particles[j].x * w;
-          const by = particles[j].y * h;
-          const d = Math.hypot(ax - bx, ay - by);
-          if (d < 135) {
-            const alpha = (1 - d / 135) * (isDark ? 0.14 : 0.10);
+            if (l === 1 && s.r > 1.35) {
+              ctx.beginPath();
+              ctx.arc(px, py, s.r * 3.1, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.14})`;
+              ctx.fill();
+            }
+
             ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(bx, by);
-            ctx.strokeStyle = isDark ? `rgba(129, 140, 248, ${alpha})` : `rgba(79, 70, 229, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
+            ctx.arc(px, py, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            ctx.fill();
+
+            if (s.sparkle && twinkle > 0.88) {
+              drawStarGlint(px, py, s.r * 3.4, `rgba(${r}, ${g}, ${b}, ${alpha * 0.45})`);
+            }
           }
         }
 
-        if (pointer.x > 0) {
-          const pd = Math.hypot(ax - pointer.x, ay - pointer.y);
-          if (pd < 155) {
-            const alpha = (1 - pd / 155) * (isDark ? 0.24 : 0.16);
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(pointer.x, pointer.y);
-            ctx.strokeStyle = isDark ? `rgba(56, 189, 248, ${alpha})` : `rgba(2, 132, 199, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
+        // 3. Render Layer 3 (Foreground Constellation Anchor Stars & Cosmic Web)
+        const projected = [];
+        for (let i = 0; i < anchorStars.length; i++) {
+          const s = anchorStars[i];
+          if (!REDUCED_MOTION) {
+            s.x = wrap(s.x + s.vx);
+            s.y = wrap(s.y + s.vy);
+          }
+          const px = s.x * w - pointer.sx * 34 * s.depth;
+          const py = s.y * h - pointer.sy * 26 * s.depth;
+          projected.push({ s, px, py });
+        }
+
+        for (let i = 0; i < projected.length; i++) {
+          const a = projected[i];
+          for (let j = i + 1; j < projected.length; j++) {
+            const b = projected[j];
+            const d = Math.hypot(a.px - b.px, a.py - b.py);
+            if (d < 165) {
+              const alpha = (1 - d / 165) * 0.20;
+              ctx.beginPath();
+              ctx.moveTo(a.px, a.py);
+              ctx.lineTo(b.px, b.py);
+              ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+          }
+
+          if (pointer.x > 0) {
+            const pd = Math.hypot(a.px - pointer.x, a.py - pointer.y);
+            if (pd < 185) {
+              const alpha = (1 - pd / 185) * 0.34;
+              ctx.beginPath();
+              ctx.moveTo(a.px, a.py);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          const twinkle = REDUCED_MOTION
+            ? 1
+            : 0.72 + 0.28 * Math.sin(frame * a.s.twinkleSpeed + a.s.phase);
+          const alpha = Math.min(1, a.s.baseAlpha * twinkle);
+          const [r, g, b] = a.s.tint;
+
+          ctx.beginPath();
+          ctx.arc(a.px, a.py, a.s.r * 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.16})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(a.px, a.py, a.s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          ctx.fill();
+
+          if (a.s.sparkle) {
+            drawStarGlint(a.px, a.py, a.s.r * 3.8, `rgba(${r}, ${g}, ${b}, ${alpha * 0.42})`);
           }
         }
 
-        ctx.beginPath();
-        ctx.arc(ax, ay, particles[i].r, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? "rgba(165, 180, 252, 0.34)" : "rgba(79, 70, 229, 0.22)";
-        ctx.fill();
+        // 4. Occasional graceful shooting star
+        if (!REDUCED_MOTION) {
+          if (!meteor && frame >= nextMeteorFrame) {
+            const startX = w * (0.25 + Math.random() * 0.65);
+            const startY = h * (0.04 + Math.random() * 0.28);
+            const speed = 11 + Math.random() * 5;
+            const angle = Math.PI * (0.72 + Math.random() * 0.12);
+            meteor = {
+              x: startX,
+              y: startY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              len: 95 + Math.random() * 65,
+              life: 0,
+              maxLife: 36 + Math.floor(Math.random() * 18)
+            };
+          }
+          if (meteor) {
+            meteor.x += meteor.vx;
+            meteor.y += meteor.vy;
+            meteor.life++;
+            const progress = meteor.life / meteor.maxLife;
+            const fade = Math.sin(progress * Math.PI);
+            const mag = Math.hypot(meteor.vx, meteor.vy);
+            const tailX = meteor.x - (meteor.vx / mag) * meteor.len;
+            const tailY = meteor.y - (meteor.vy / mag) * meteor.len;
+
+            const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+            grad.addColorStop(0, `rgba(241, 245, 249, ${fade * 0.85})`);
+            grad.addColorStop(0.35, `rgba(125, 211, 252, ${fade * 0.45})`);
+            grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+
+            ctx.beginPath();
+            ctx.moveTo(meteor.x, meteor.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(meteor.x, meteor.y, 1.8, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${fade * 0.92})`;
+            ctx.fill();
+
+            if (meteor.life >= meteor.maxLife) {
+              meteor = null;
+              nextMeteorFrame = frame + 340 + Math.floor(Math.random() * 340);
+            }
+          }
+        }
+      } else {
+        // Light Mode — Calm Warm Paper Observatory Dust & Subtle Slate-Teal Constellation
+        const lightProjected = [];
+        for (let i = 0; i < anchorStars.length; i++) {
+          const s = anchorStars[i];
+          if (!REDUCED_MOTION) {
+            s.x = wrap(s.x + s.vx * 0.65);
+            s.y = wrap(s.y + s.vy * 0.65);
+          }
+          const px = s.x * w - pointer.sx * 18;
+          const py = s.y * h - pointer.sy * 14;
+          lightProjected.push({ s, px, py });
+        }
+
+        // Faint fine background paper-dust points (very calm, eye-friendly)
+        for (let i = 0; i < midStars.length; i++) {
+          const s = midStars[i];
+          if (!REDUCED_MOTION) {
+            s.x = wrap(s.x + s.vx * 0.45);
+            s.y = wrap(s.y + s.vy * 0.45);
+          }
+          const px = s.x * w - pointer.sx * 10;
+          const py = s.y * h - pointer.sy * 8;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * 0.85, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(39, 76, 119, 0.13)";
+          ctx.fill();
+        }
+
+        for (let i = 0; i < lightProjected.length; i++) {
+          const a = lightProjected[i];
+          for (let j = i + 1; j < lightProjected.length; j++) {
+            const b = lightProjected[j];
+            const d = Math.hypot(a.px - b.px, a.py - b.py);
+            if (d < 155) {
+              const alpha = (1 - d / 155) * 0.14;
+              ctx.beginPath();
+              ctx.moveTo(a.px, a.py);
+              ctx.lineTo(b.px, b.py);
+              ctx.strokeStyle = `rgba(39, 76, 119, ${alpha})`;
+              ctx.lineWidth = 0.85;
+              ctx.stroke();
+            }
+          }
+          if (pointer.x > 0) {
+            const pd = Math.hypot(a.px - pointer.x, a.py - pointer.y);
+            if (pd < 170) {
+              const alpha = (1 - pd / 170) * 0.24;
+              ctx.beginPath();
+              ctx.moveTo(a.px, a.py);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = `rgba(15, 118, 110, ${alpha})`;
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(a.px, a.py, a.s.r * 0.9, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(39, 76, 119, 0.26)";
+          ctx.fill();
+        }
       }
 
-      bgRafId = requestAnimationFrame(draw);
+      if (!REDUCED_MOTION) {
+        bgRafId = requestAnimationFrame(draw);
+      }
     }
 
     draw();
