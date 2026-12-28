@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Aurora Spotlight Pro — Layout, Dual-Layer Spotlight & Dynamic Island UI
+   2027 Spatial Liquid-Glass Layout & High-Impact Tactile Micro-Interactions
+   特性：灵动岛弹簧悬停胶囊 + 磁吸选项卡 + 全站卡片 3D 物理倾角
+        + 2px 光学棱镜流光边框 + 镜面高光扫光 + 箭头弹射
    ========================================================================== */
 
 *,
@@ -50,13 +52,15 @@ button {
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1060px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/* ================= Top Luminous Scroll Progress Bar ================= */
+/* ================= Top Chromatic Scroll Progress Bar ================= */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -66,21 +70,21 @@ button {
   z-index: 80;
   pointer-events: none;
   background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
-  box-shadow: 0 0 10px var(--accent);
+  box-shadow: 0 0 12px var(--accent);
   transition: width 80ms linear;
 }
 
-/* ================= Floating Dynamic Island Navbar ================= */
+/* ================= Floating Liquid-Glass Dynamic Island Navbar ================= */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
   padding: 16px 16px 8px;
-  transition: padding 220ms ease;
+  transition: padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header.is-scrolled {
-  padding-top: 10px;
+  padding-top: 9px;
 }
 
 .nav-wrap {
@@ -90,6 +94,7 @@ button {
 }
 
 .nav-island {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -100,8 +105,8 @@ button {
   background: var(--surface-nav);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-nav), inset 0 1px 0 var(--inner-highlight);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
 }
 
 .brand-btn {
@@ -114,20 +119,25 @@ button {
   color: var(--text);
   white-space: nowrap;
   padding-right: 4px;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand-btn:hover {
+  transform: scale(1.03);
 }
 
 .brand-orb {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #ffffff;
+  background: var(--btn-grad);
+  color: var(--accent-on-primary);
   font-size: 0.72rem;
-  font-weight: 750;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 14px var(--spot-fill);
+  box-shadow: 0 0 16px var(--spot-fill);
   flex-shrink: 0;
 }
 
@@ -135,48 +145,78 @@ button {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
+/* Active Tab Solid / Luminous Capsule */
 .nav-indicator {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
+  background: var(--nav-active-bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 2px 14px var(--spot-fill), inset 0 1px 0 var(--inner-highlight);
   pointer-events: none;
   opacity: 0;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  z-index: 0;
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    width 340ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    opacity 180ms ease;
+}
+
+/* Spring-Physics Liquid Hover Capsule (Unmistakable Tab Hover Motion!) */
+.nav-hover-pill {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--nav-hover-bg);
+  border: 1px solid var(--nav-hover-border);
+  box-shadow: 0 0 20px var(--spot-fill);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 160ms ease;
 }
 
 .nav-link {
   position: relative;
   z-index: 1;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: var(--radius-pill);
   font-size: 0.84rem;
   font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: color 160ms ease;
+  display: inline-block;
+  transition:
+    color 160ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    text-shadow 180ms ease;
 }
 
 .nav-link:hover {
   color: var(--text);
+  text-shadow: 0 0 14px var(--spot-fill);
 }
 
 .nav-link.is-active {
-  color: var(--accent-text);
-  font-weight: 600;
+  color: var(--nav-active-text);
+  font-weight: 650;
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-left: 6px;
+  padding-left: 8px;
   border-left: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -186,18 +226,24 @@ button {
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface-subtle);
   color: var(--text-muted);
   font-size: 0.78rem;
-  transition: border-color 160ms ease, color 160ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
 }
 
 .search-trigger:hover {
   border-color: var(--accent);
   color: var(--text);
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 16px var(--spot-fill);
 }
 
 .kbd {
@@ -220,13 +266,18 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
 }
 
 .icon-btn:hover {
   border-color: var(--accent);
   color: var(--accent-text);
-  transform: scale(1.06);
+  transform: scale(1.12) rotate(12deg);
+  box-shadow: 0 0 18px var(--spot-fill);
 }
 
 .mobile-menu-btn {
@@ -243,8 +294,8 @@ button {
   background: var(--surface-nav);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-nav);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
 }
 
 .mobile-drawer.is-open {
@@ -253,7 +304,7 @@ button {
   gap: 6px;
 }
 
-/* ================= Main Content Shell & Entrance Animation ================= */
+/* ================= Main Content Shell & Crisp Page Entrance ================= */
 .site-main {
   flex: 1;
   padding: 28px 0 68px;
@@ -262,7 +313,7 @@ button {
 @keyframes pageReveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -271,24 +322,29 @@ button {
 }
 
 .page-enter {
-  animation: pageReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ================= Dual-Layer Spotlight Glass Card ================= */
+/* ================= 2027 Spatial Liquid-Glass Card (3D Tilt + 2px Prism Beam + Specular Glare) ================= */
 .spot-card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card), inset 0 1px 0 var(--inner-highlight);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
   padding: 24px 26px;
   overflow: hidden;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 220ms ease;
 }
 
-/* Layer 1: Soft Interior Ambient Glow */
+/* Layer 1: Vivid Liquid-Glass Specular Glare Tracking Cursor Inside Card */
 .spot-card::before {
   content: "";
   position: absolute;
@@ -296,29 +352,36 @@ button {
   border-radius: inherit;
   pointer-events: none;
   opacity: var(--spot-opacity, 0);
-  transition: opacity 280ms ease;
-  background: radial-gradient(
-    360px circle at var(--mx, -500px) var(--my, -500px),
-    var(--spot-fill),
-    transparent 65%
-  );
+  transition: opacity 240ms ease;
+  background:
+    radial-gradient(
+      220px circle at var(--mx, -500px) var(--my, -500px),
+      var(--spot-glare),
+      transparent 60%
+    ),
+    radial-gradient(
+      420px circle at var(--mx, -500px) var(--my, -500px),
+      var(--spot-fill),
+      transparent 72%
+    );
 }
 
-/* Layer 2: Razor-Sharp 1px Luminous Border Beam */
+/* Layer 2: Unmistakable 2px Chromatic Optical Prism Border Beam */
 .spot-card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 2px;
   pointer-events: none;
   opacity: var(--spot-opacity, 0);
-  transition: opacity 280ms ease;
+  transition: opacity 220ms ease;
   background: radial-gradient(
-    260px circle at var(--mx, -500px) var(--my, -500px),
-    var(--spot-border),
-    var(--spot-border-2) 38%,
-    transparent 70%
+    280px circle at var(--mx, -500px) var(--my, -500px),
+    var(--rim-1) 0%,
+    var(--rim-2) 38%,
+    var(--rim-3) 62%,
+    transparent 82%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -331,13 +394,33 @@ button {
   z-index: 1;
 }
 
+.spot-card:hover {
+  box-shadow: var(--shadow-card-hover), inset 0 1px 0 var(--inner-highlight);
+}
+
 .spot-card-interactive {
   cursor: pointer;
 }
 
-.spot-card-interactive:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover), inset 0 1px 0 var(--inner-highlight);
+/* Hover Diagonal Optical Glass Sweep on Interactive Cards */
+.card-sheen {
+  position: absolute;
+  inset: -40%;
+  width: 60%;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    var(--spot-glare) 50%,
+    transparent 80%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spot-card-interactive:hover .card-sheen {
+  transform: translateX(340%) skewX(-18deg);
 }
 
 /* ================= Homepage Layout ================= */
@@ -368,11 +451,11 @@ button {
   align-items: center;
   gap: 8px;
   align-self: flex-start;
-  padding: 5px 13px;
+  padding: 5px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
@@ -382,28 +465,28 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #10b981;
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
   animation: pulseRing 2.2s infinite;
   flex-shrink: 0;
 }
 
 @keyframes pulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
 }
 
 .hero-display-name {
   margin: 0;
-  font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+  font-size: clamp(2.15rem, 4.4vw, 3.4rem);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
 .grad-name {
-  background: linear-gradient(125deg, var(--text) 18%, var(--accent) 68%, var(--accent-2) 100%);
+  background: var(--name-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -475,25 +558,32 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 500;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease;
 }
 
 .social-pill:hover {
   border-color: var(--accent);
   color: var(--accent-text);
   background: var(--accent-soft);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 18px var(--spot-fill);
 }
 
-/* Right 3D Interactive Holographic Tilt Card */
+/* Right 3D Interactive Holographic Portrait Card */
 .tilt-wrap {
-  perspective: 900px;
+  perspective: 1000px;
   display: flex;
 }
 
@@ -504,27 +594,6 @@ button {
   justify-content: space-between;
   gap: 16px;
   text-align: center;
-  transform-style: preserve-3d;
-  transition: transform 160ms ease-out, box-shadow 220ms ease;
-}
-
-.portrait-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 220ms ease;
-  background: radial-gradient(
-    280px circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, 0.22),
-    transparent 62%
-  );
-}
-
-.portrait-card:hover .portrait-glare {
-  opacity: 1;
 }
 
 .avatar-frame {
@@ -533,12 +602,17 @@ button {
   margin: 6px auto 0;
   border-radius: 26px;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
-  box-shadow: 0 12px 30px var(--spot-fill);
+  background: var(--btn-grad);
+  box-shadow: 0 14px 34px var(--spot-fill);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2px;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portrait-card:hover .avatar-frame {
+  transform: scale(1.06) translateZ(18px);
 }
 
 .avatar-inner {
@@ -565,8 +639,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #ffffff;
+  background: var(--btn-grad);
+  color: var(--accent-on-primary);
   font-size: 2.1rem;
   font-weight: 800;
   letter-spacing: 0.03em;
@@ -601,13 +675,16 @@ button {
 }
 
 .mini-metric {
-  padding: 6px 2px;
+  padding: 7px 2px;
   border-radius: var(--radius-sm);
-  transition: background-color 140ms ease;
+  transition:
+    background-color 160ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .mini-metric:hover {
   background: var(--accent-soft);
+  transform: translateY(-2px) scale(1.06);
 }
 
 .mini-metric-val {
@@ -697,7 +774,7 @@ button {
   line-height: 1.62;
 }
 
-/* ================= Tier 3: Selected Research + 4-Card Portal Row ================= */
+/* ================= Tier 3: Selected Research + 4-Card Tactile Portal Row ================= */
 .section-head {
   display: flex;
   flex-wrap: wrap;
@@ -722,9 +799,11 @@ button {
   font-weight: 600;
   color: var(--accent-text);
   white-space: nowrap;
+  transition: transform 200ms ease;
 }
 
 .section-more:hover {
+  transform: translateX(3px);
   text-decoration: underline;
 }
 
@@ -734,17 +813,20 @@ button {
 }
 
 .featured-paper-row {
-  padding: 16px 0;
+  padding: 16px 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius-md);
   border-top: 1px solid var(--border);
+  transition: background-color 180ms ease, padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.featured-paper-row:hover {
+  background: var(--accent-soft);
+  padding-left: 16px;
 }
 
 .featured-paper-row:first-child {
-  padding-top: 4px;
   border-top: none;
-}
-
-.featured-paper-row:last-child {
-  padding-bottom: 0;
 }
 
 .paper-head-line {
@@ -757,33 +839,38 @@ button {
 .portal-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .portal-card {
-  padding: 20px;
+  padding: 22px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .portal-kicker {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent-text);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  transition: letter-spacing 220ms ease;
+}
+
+.portal-card:hover .portal-kicker {
+  letter-spacing: 0.1em;
 }
 
 .portal-heading {
-  margin: 4px 0 0;
-  font-size: 1rem;
+  margin: 5px 0 0;
+  font-size: 1.04rem;
   font-weight: 700;
 }
 
 .portal-preview {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   font-size: 0.81rem;
   color: var(--text-muted);
   line-height: 1.5;
@@ -797,10 +884,23 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 10px;
+  padding-top: 11px;
   border-top: 1px solid var(--border);
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.portal-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  font-weight: 600;
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-card:hover .portal-arrow {
+  transform: translateX(5px);
 }
 
 /* News Compact Strip */
@@ -811,10 +911,16 @@ button {
 }
 
 .news-item {
-  padding: 12px 14px;
+  padding: 13px 15px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-subtle);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
+}
+
+.news-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
 }
 
 .news-date {
@@ -831,12 +937,12 @@ button {
   line-height: 1.5;
 }
 
-/* ================= Buttons, Badges & Chips ================= */
+/* ================= Tactile Magnetic Buttons, Badges & Filter Pills ================= */
 .kicker {
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
@@ -844,7 +950,7 @@ button {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: var(--radius-pill);
   font-size: 0.73rem;
   font-weight: 600;
@@ -887,49 +993,56 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  padding: 8px 17px;
   border-radius: var(--radius-pill);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 650;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
   white-space: nowrap;
-  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease,
+    background-color 180ms ease;
 }
 
 .btn:hover {
   border-color: var(--accent);
   color: var(--text);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 22px var(--spot-fill);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--btn-grad);
   border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 8px 22px var(--spot-fill);
+  color: var(--accent-on-primary);
+  box-shadow: 0 8px 24px var(--spot-fill);
 }
 
 .btn-primary::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -120%;
-  width: 70%;
+  left: -130%;
+  width: 75%;
   height: 100%;
-  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.42), transparent);
   transition: left 520ms ease;
 }
 
 .btn-primary:hover {
-  color: #ffffff;
+  color: var(--accent-on-primary);
   border-color: transparent;
-  box-shadow: 0 10px 28px var(--spot-fill);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 12px 32px var(--spot-fill);
 }
 
 .btn-primary:hover::after {
-  left: 140%;
+  left: 145%;
 }
 
 .btn-accent-soft {
@@ -956,9 +1069,7 @@ button {
   line-height: 1.38;
 }
 
-.card-title-lg {
-  font-size: 1.12rem;
-}
+.card-title-lg { font-size: 1.12rem; }
 
 .card-desc {
   margin: 6px 0 0;
@@ -1016,29 +1127,38 @@ button {
 .filter-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .filter-pill {
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 550;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease;
 }
 
 .filter-pill:hover {
   border-color: var(--accent);
   color: var(--text);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 18px var(--spot-fill);
 }
 
 .filter-pill.is-active {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--btn-grad);
   border-color: transparent;
-  color: #ffffff;
-  font-weight: 600;
+  color: var(--accent-on-primary);
+  font-weight: 650;
+  box-shadow: 0 6px 20px var(--spot-fill);
 }
 
 .filter-input-wrap {
@@ -1053,13 +1173,15 @@ button {
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   font-size: 0.84rem;
   outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .filter-input:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .filter-input-icon {
@@ -1102,9 +1224,7 @@ button {
   line-height: 1.68;
 }
 
-.bibtex-wrap {
-  position: relative;
-}
+.bibtex-wrap { position: relative; }
 
 .bibtex-pre {
   margin: 0;
@@ -1208,14 +1328,12 @@ button {
   align-items: flex-start;
   justify-content: center;
   padding: 12vh 16px 24px;
-  background: rgba(2, 6, 23, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 4, 6, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.modal-backdrop.is-open {
-  display: flex;
-}
+.modal-backdrop.is-open { display: flex; }
 
 .search-box {
   width: 100%;
@@ -1262,12 +1380,14 @@ button {
   justify-content: space-between;
   gap: 12px;
   border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 160ms ease;
 }
 
 .search-item:hover,
 .search-item.is-selected {
   background: var(--accent-soft);
-  border-color: var(--border);
+  border-color: var(--border-strong);
+  transform: translateX(3px);
 }
 
 .search-item-main { min-width: 0; }
@@ -1361,24 +1481,16 @@ button {
     width: 100%;
     max-width: 560px;
   }
-  .nav-links {
-    display: none;
-  }
-  .mobile-menu-btn {
-    display: inline-flex;
-  }
+  .nav-links { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
   .search-trigger .kbd,
-  .search-trigger .search-label {
-    display: none;
-  }
+  .search-trigger .search-label { display: none; }
   .search-trigger {
     width: 32px;
     padding: 0;
     justify-content: center;
   }
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -1392,6 +1504,7 @@ button {
 @media print {
   .aurora-bg,
   #bgCanvas,
+  .cursor-aura,
   .scroll-progress,
   .site-header,
   .site-footer,

@@ -247,6 +247,7 @@
             </a>
 
             <div class="nav-links" id="navLinks">
+              <div class="nav-hover-pill" id="navHoverPill"></div>
               <div class="nav-indicator" id="navIndicator"></div>
               ${navHtml}
             </div>
@@ -275,10 +276,40 @@
         </div>
       `;
       headerMounted = true;
+      bindNavMagneticHover();
       syncHeaderState(true);
     } else {
       syncHeaderState(false);
     }
+  }
+
+  function bindNavMagneticHover() {
+    if (REDUCED_MOTION) return;
+    const nav = document.getElementById("navLinks");
+    const hoverPill = document.getElementById("navHoverPill");
+    if (!nav || !hoverPill) return;
+
+    const links = nav.querySelectorAll(".nav-link");
+    links.forEach((link) => {
+      link.addEventListener("pointerenter", () => {
+        hoverPill.style.width = `${link.offsetWidth}px`;
+        hoverPill.style.transform = `translateX(${link.offsetLeft}px)`;
+        hoverPill.style.opacity = "1";
+      });
+      link.addEventListener("pointermove", (e) => {
+        const rect = link.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.28;
+        link.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.06)`;
+      });
+      link.addEventListener("pointerleave", () => {
+        link.style.transform = "";
+      });
+    });
+
+    nav.addEventListener("pointerleave", () => {
+      hoverPill.style.opacity = "0";
+    });
   }
 
   function syncHeaderState(instant) {
@@ -550,8 +581,8 @@
           </div>
 
           <div class="tilt-wrap">
-            <aside class="spot-card portrait-card" id="tiltCard">
-              <div class="portrait-glare"></div>
+            <aside class="spot-card spot-card-interactive portrait-card" id="tiltCard">
+              <div class="card-sheen"></div>
               <div>
                 <div class="avatar-frame">
                   <div class="avatar-inner">${avatarMarkup}</div>
@@ -638,6 +669,7 @@
         <!-- Tier 4: 4-Card Simultaneous-Spotlight Portals (Data & Code Separated) -->
         <section class="portal-grid-4">
           <article class="spot-card spot-card-interactive portal-card" data-route="data">
+            <div class="card-sheen"></div>
             <div>
               <div class="portal-kicker">01 / DATA</div>
               <h2 class="portal-heading">公开数据集</h2>
@@ -645,11 +677,12 @@
             </div>
             <div class="portal-footer">
               <span class="font-mono">${datasets.length} datasets</span>
-              <span class="text-accent">进入 →</span>
+              <span class="portal-arrow">进入 →</span>
             </div>
           </article>
 
           <article class="spot-card spot-card-interactive portal-card" data-route="code">
+            <div class="card-sheen"></div>
             <div>
               <div class="portal-kicker">02 / CODE</div>
               <h2 class="portal-heading">开源代码库</h2>
@@ -657,11 +690,12 @@
             </div>
             <div class="portal-footer">
               <span class="font-mono">${code.length} repos</span>
-              <span class="text-accent">进入 →</span>
+              <span class="portal-arrow">进入 →</span>
             </div>
           </article>
 
           <article class="spot-card spot-card-interactive portal-card" data-route="teaching">
+            <div class="card-sheen"></div>
             <div>
               <div class="portal-kicker">03 / TEACHING</div>
               <h2 class="portal-heading">教学课程</h2>
@@ -669,11 +703,12 @@
             </div>
             <div class="portal-footer">
               <span class="font-mono">${teaching.length} courses</span>
-              <span class="text-accent">进入 →</span>
+              <span class="portal-arrow">进入 →</span>
             </div>
           </article>
 
           <article class="spot-card spot-card-interactive portal-card" data-route="resources">
+            <div class="card-sheen"></div>
             <div>
               <div class="portal-kicker">04 / RESOURCES</div>
               <h2 class="portal-heading">搜集的资料</h2>
@@ -681,7 +716,7 @@
             </div>
             <div class="portal-footer">
               <span class="font-mono">${resources.length} guides</span>
-              <span class="text-accent">进入 →</span>
+              <span class="portal-arrow">进入 →</span>
             </div>
           </article>
         </section>
@@ -1141,21 +1176,38 @@
     }, 2200);
   }
 
-  function bindTiltCard() {
-    const card = document.getElementById("tiltCard");
-    if (!card || REDUCED_MOTION) return;
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      const rx = (0.5 - py) * 12;
-      const ry = (px - 0.5) * 12;
-      card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
-      card.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+  function bindTiltCards() {
+    if (REDUCED_MOTION) return;
+    document.querySelectorAll(".spot-card").forEach((card) => {
+      if (card.classList.contains("constellation-shell")) return;
+      const isInteractive = card.classList.contains("spot-card-interactive") || card.id === "tiltCard";
+      const maxAngle = card.id === "tiltCard" ? 13 : isInteractive ? 9.5 : 3.2;
+      const liftScale = isInteractive ? 1.022 : 1.005;
+
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * maxAngle * 2;
+        const ry = (px - 0.5) * maxAngle * 2;
+        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px) scale3d(${liftScale}, ${liftScale}, ${liftScale})`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
     });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+
+    // Subtle magnetic attraction on primary CTA buttons & filter pills
+    document.querySelectorAll(".btn-primary, .filter-pill").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+        btn.style.transform = `translate(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px) scale(1.04)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
     });
   }
 
@@ -1167,18 +1219,18 @@
     const { nodes: rawNodes, edges } = buildGraphModel();
 
     const darkNodeColors = {
-      Field: "#38bdf8",
-      Paper: "#a78bfa",
-      Data: "#34d399",
-      Code: "#fbbf24",
-      Resource: "#fb7185"
+      Field: "#f5d48e",
+      Paper: "#e59eb8",
+      Data: "#6ee7c8",
+      Code: "#e2e8f0",
+      Resource: "#c4a7f7"
     };
     const lightNodeColors = {
-      Field: "#1e4e8c",
-      Paper: "#6b3fa0",
-      Data: "#0f766e",
-      Code: "#b45309",
-      Resource: "#b91c48"
+      Field: "#1c1c21",
+      Paper: "#9a6620",
+      Data: "#1f6f63",
+      Code: "#8f3d5e",
+      Resource: "#5b4b8a"
     };
 
     const nodes = rawNodes.map((n, i) => ({
@@ -1303,11 +1355,11 @@
         ctx.lineTo(b.cx, b.cy);
         ctx.strokeStyle = active
           ? isDark
-            ? "rgba(129, 140, 248, 0.72)"
-            : "rgba(39, 76, 119, 0.65)"
+            ? "rgba(245, 212, 142, 0.78)"
+            : "rgba(154, 102, 32, 0.72)"
           : isDark
-          ? "rgba(148, 163, 184, 0.22)"
-          : "rgba(60, 70, 87, 0.24)";
+          ? "rgba(228, 228, 231, 0.18)"
+          : "rgba(38, 36, 34, 0.22)";
         ctx.lineWidth = active ? 1.8 : 1;
         ctx.stroke();
       });
@@ -1321,8 +1373,8 @@
             ctx.moveTo(mouse.x, mouse.y);
             ctx.lineTo(n.cx, n.cy);
             ctx.strokeStyle = isDark
-              ? `rgba(56, 189, 248, ${(1 - d / 135) * 0.42})`
-              : `rgba(15, 118, 110, ${(1 - d / 135) * 0.34})`;
+              ? `rgba(245, 212, 142, ${(1 - d / 135) * 0.48})`
+              : `rgba(154, 102, 32, ${(1 - d / 135) * 0.38})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -1366,19 +1418,19 @@
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Astronomical star temperatures (cool starlight, ice blue, pale gold, soft lilac)
+    // 2027 Obsidian Gold & Platinum Astronomical Star Tints (Zero generic SaaS blue)
     const starTints = [
-      [226, 232, 240], // crisp starlight white
-      [186, 230, 253], // blue-white giant
-      [254, 243, 199], // warm pale gold
-      [221, 214, 254], // cosmic violet-white
-      [199, 210, 254]  // indigo mist star
+      [248, 248, 250], // platinum starlight
+      [252, 227, 166], // warm champagne gold
+      [245, 198, 218], // pale rose-quartz star
+      [212, 244, 232], // faint silver-jade
+      [228, 228, 236]  // cool titanium white
     ];
 
-    // Layer 1: Deep distant star dust (185 micro-stars, with subtle Milky Way diagonal clustering)
-    const deepStars = Array.from({ length: 185 }, (_, i) => {
+    // Layer 1: Deep distant star dust (220 micro-stars with diagonal Milky Way clustering)
+    const deepStars = Array.from({ length: 220 }, (_, i) => {
       const tint = starTints[Math.floor(Math.random() * starTints.length)];
-      const inBand = i < 65;
+      const inBand = i < 85;
       const bandT = Math.random();
       const spread = (Math.random() - 0.5) * 0.26 + (Math.random() - 0.5) * 0.16;
       const x = inBand ? Math.max(0, Math.min(1, bandT + spread * 0.5)) : Math.random();
@@ -1386,8 +1438,8 @@
       return {
         x,
         y,
-        r: 0.45 + Math.random() * 0.7,
-        baseAlpha: (inBand ? 0.22 : 0.16) + Math.random() * 0.40,
+        r: 0.45 + Math.random() * 0.72,
+        baseAlpha: (inBand ? 0.24 : 0.17) + Math.random() * 0.42,
         twinkleSpeed: 0.008 + Math.random() * 0.022,
         phase: Math.random() * Math.PI * 2,
         vx: (Math.random() - 0.5) * 0.000035,
@@ -1397,8 +1449,8 @@
       };
     });
 
-    // Layer 2: Mid-depth luminous stars (68 medium stars with gentle parallax + halo)
-    const midStars = Array.from({ length: 68 }, () => {
+    // Layer 2: Mid-depth luminous stars (75 medium stars with parallax + halo)
+    const midStars = Array.from({ length: 75 }, () => {
       const tint = starTints[Math.floor(Math.random() * starTints.length)];
       return {
         x: Math.random(),
@@ -1499,16 +1551,37 @@
       const isDark = getTheme() === "dark";
 
       if (isDark) {
-        // 1. Subtle diagonal Milky Way cosmic stardust band
+        // 1. Subtle diagonal Champagne-Gold & Rose Milky Way Nebula Band
         ctx.save();
         const mwGrad = ctx.createLinearGradient(0, h * 0.12, w, h * 0.85);
-        mwGrad.addColorStop(0, "rgba(30, 58, 138, 0.00)");
-        mwGrad.addColorStop(0.35, "rgba(56, 86, 178, 0.07)");
-        mwGrad.addColorStop(0.55, "rgba(99, 102, 241, 0.08)");
-        mwGrad.addColorStop(0.78, "rgba(14, 116, 144, 0.06)");
-        mwGrad.addColorStop(1, "rgba(15, 23, 42, 0.00)");
+        mwGrad.addColorStop(0, "rgba(186, 134, 58, 0.00)");
+        mwGrad.addColorStop(0.35, "rgba(196, 146, 72, 0.07)");
+        mwGrad.addColorStop(0.55, "rgba(176, 102, 142, 0.07)");
+        mwGrad.addColorStop(0.78, "rgba(74, 158, 148, 0.05)");
+        mwGrad.addColorStop(1, "rgba(10, 10, 14, 0.00)");
         ctx.fillStyle = mwGrad;
         ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+
+        // Subtle fine golden celestial rings whispering in deep space
+        const dcx = w * 0.82 - pointer.sx * 24;
+        const dcy = h * 0.22 - pointer.sy * 18;
+        const dBase = Math.min(w, h) * 0.28;
+        const dRot = REDUCED_MOTION ? 0.3 : frame * 0.0012;
+        ctx.save();
+        ctx.translate(dcx, dcy);
+        ctx.rotate(-0.32 + dRot * 0.2);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, dBase * 1.45, dBase * 0.56, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(233, 196, 124, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, dBase * 0.92, 0, Math.PI * 2);
+        ctx.setLineDash([2, 8]);
+        ctx.strokeStyle = "rgba(244, 244, 245, 0.10)";
+        ctx.stroke();
+        ctx.setLineDash([]);
         ctx.restore();
 
         // 2. Render Layer 1 (Deep Distant Stars) & Layer 2 (Mid Stars)
@@ -1570,7 +1643,7 @@
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(b.px, b.py);
-              ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
+              ctx.strokeStyle = `rgba(233, 196, 124, ${alpha})`;
               ctx.lineWidth = 0.85;
               ctx.stroke();
             }
@@ -1578,12 +1651,12 @@
 
           if (pointer.x > 0) {
             const pd = Math.hypot(a.px - pointer.x, a.py - pointer.y);
-            if (pd < 185) {
-              const alpha = (1 - pd / 185) * 0.34;
+            if (pd < 190) {
+              const alpha = (1 - pd / 190) * 0.38;
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(pointer.x, pointer.y);
-              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+              ctx.strokeStyle = `rgba(245, 214, 148, ${alpha})`;
               ctx.lineWidth = 1;
               ctx.stroke();
             }
@@ -1638,9 +1711,9 @@
             const tailY = meteor.y - (meteor.vy / mag) * meteor.len;
 
             const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-            grad.addColorStop(0, `rgba(241, 245, 249, ${fade * 0.85})`);
-            grad.addColorStop(0.35, `rgba(125, 211, 252, ${fade * 0.45})`);
-            grad.addColorStop(1, "rgba(125, 211, 252, 0)");
+            grad.addColorStop(0, `rgba(255, 250, 235, ${fade * 0.92})`);
+            grad.addColorStop(0.35, `rgba(233, 196, 124, ${fade * 0.52})`);
+            grad.addColorStop(1, "rgba(218, 136, 178, 0)");
 
             ctx.beginPath();
             ctx.moveTo(meteor.x, meteor.y);
@@ -1661,27 +1734,27 @@
           }
         }
       } else {
-        // Light Mode — Daylight Celestial Observatory (Rotating Astrolabe + Prism Dust + Shooting Light)
+        // Light Mode — Sculpted Alabaster & Burnished Brass Armillary Sphere Observatory (Zero Generic Blue)
         const lightTints = [
-          [29, 78, 216],   // sapphire blue
-          [13, 148, 136],  // jade teal
-          [109, 40, 217],  // twilight violet
-          [180, 120, 32]   // observatory brass gold
+          [154, 102, 32],  // burnished brass gold
+          [28, 28, 34],    // obsidian graphite
+          [143, 61, 94],   // muted plum-rose
+          [31, 111, 99]    // architectural deep jade
         ];
 
-        // 1. Subtle diagonal sunlit prism mist band
+        // 1. Subtle diagonal warm gold-rose prism light shaft
         ctx.save();
         const dawnGrad = ctx.createLinearGradient(0, h * 0.08, w, h * 0.9);
-        dawnGrad.addColorStop(0, "rgba(37, 99, 235, 0.00)");
-        dawnGrad.addColorStop(0.35, "rgba(37, 99, 235, 0.06)");
-        dawnGrad.addColorStop(0.55, "rgba(13, 148, 136, 0.07)");
-        dawnGrad.addColorStop(0.78, "rgba(124, 58, 237, 0.05)");
-        dawnGrad.addColorStop(1, "rgba(217, 119, 6, 0.00)");
+        dawnGrad.addColorStop(0, "rgba(186, 126, 40, 0.00)");
+        dawnGrad.addColorStop(0.36, "rgba(186, 126, 40, 0.07)");
+        dawnGrad.addColorStop(0.56, "rgba(143, 61, 94, 0.05)");
+        dawnGrad.addColorStop(0.78, "rgba(31, 111, 99, 0.05)");
+        dawnGrad.addColorStop(1, "rgba(20, 20, 24, 0.00)");
         ctx.fillStyle = dawnGrad;
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
 
-        // 2. Precision Rotating Celestial Astrolabe Orbital Rings (3D Mouse Parallax)
+        // 2. Precision Rotating Etched Brass & Obsidian Armillary Sphere (3D Mouse Parallax)
         const cx = w * 0.80 - pointer.sx * 28;
         const cy = h * 0.24 - pointer.sy * 22;
         const baseR = Math.min(w, h) * 0.30;
@@ -1690,11 +1763,11 @@
         ctx.save();
         ctx.translate(cx, cy);
 
-        // Outer compass tick ring
+        // Outer compass tick ring (obsidian & brass)
         const outerR = baseR * 1.55;
         ctx.beginPath();
         ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(29, 78, 216, 0.24)";
+        ctx.strokeStyle = "rgba(28, 28, 34, 0.22)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
@@ -1709,19 +1782,19 @@
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
           ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-          ctx.strokeStyle = major ? "rgba(180, 120, 32, 0.48)" : "rgba(29, 78, 216, 0.22)";
+          ctx.strokeStyle = major ? "rgba(154, 102, 32, 0.56)" : "rgba(28, 28, 34, 0.20)";
           ctx.lineWidth = major ? 1.4 : 0.9;
           ctx.stroke();
         }
         ctx.restore();
 
-        // Tilted dashed ecliptic ellipse + orbiting star marker
+        // Tilted dashed brass ecliptic ellipse + orbiting star marker
         ctx.save();
         ctx.rotate(-0.36 + rot * 0.22);
         ctx.beginPath();
         ctx.ellipse(0, 0, baseR * 1.32, baseR * 0.54, 0, 0, Math.PI * 2);
         ctx.setLineDash([5, 6]);
-        ctx.strokeStyle = "rgba(13, 148, 136, 0.38)";
+        ctx.strokeStyle = "rgba(154, 102, 32, 0.44)";
         ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -1731,20 +1804,20 @@
         const oy1 = Math.sin(orbA1) * baseR * 0.54;
         ctx.beginPath();
         ctx.arc(ox1, oy1, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.24)";
+        ctx.fillStyle = "rgba(154, 102, 32, 0.24)";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(ox1, oy1, 3.8, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.95)";
+        ctx.fillStyle = "rgba(154, 102, 32, 0.95)";
         ctx.fill();
-        drawStarGlint(ox1, oy1, 10, "rgba(13, 148, 136, 0.5)");
+        drawStarGlint(ox1, oy1, 10, "rgba(154, 102, 32, 0.55)");
         ctx.restore();
 
-        // Inner counter-rotating orbit ring + sapphire & brass orbiting nodes
+        // Inner counter-rotating orbit ring + obsidian & jade orbiting nodes
         const innerR = baseR * 0.84;
         ctx.beginPath();
         ctx.arc(0, 0, innerR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(109, 40, 217, 0.28)";
+        ctx.strokeStyle = "rgba(143, 61, 94, 0.26)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
@@ -1753,13 +1826,13 @@
         const oy2 = Math.sin(orbA2) * innerR;
         ctx.beginPath();
         ctx.arc(ox2, oy2, 11, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(29, 78, 216, 0.22)";
+        ctx.fillStyle = "rgba(31, 111, 99, 0.20)";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(ox2, oy2, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(29, 78, 216, 0.95)";
+        ctx.fillStyle = "rgba(28, 28, 34, 0.92)";
         ctx.fill();
-        drawStarGlint(ox2, oy2, 11, "rgba(29, 78, 216, 0.55)");
+        drawStarGlint(ox2, oy2, 11, "rgba(154, 102, 32, 0.50)");
 
         // Secondary tilted brass orbital arc (bottom-left counterpoint)
         ctx.restore();
@@ -1768,19 +1841,19 @@
         ctx.rotate(0.45 - rot * 0.18);
         ctx.beginPath();
         ctx.arc(0, 0, baseR * 0.98, -0.6, 2.5);
-        ctx.strokeStyle = "rgba(180, 120, 32, 0.34)";
+        ctx.strokeStyle = "rgba(154, 102, 32, 0.36)";
         ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(0, 0, baseR * 0.66, 0.2, 3.8);
         ctx.setLineDash([4, 7]);
-        ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
+        ctx.strokeStyle = "rgba(28, 28, 34, 0.24)";
         ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.restore();
 
-        // 3. Multi-layer shimmering daylight prism star-dust (150 subtle crystal stars)
-        for (let i = 0; i < 110; i++) {
+        // 3. Multi-layer shimmering brass & graphite star-dust
+        for (let i = 0; i < 120; i++) {
           const s = deepStars[i];
           if (!REDUCED_MOTION) {
             s.x = wrap(s.x + s.vx * 0.8);
@@ -1815,7 +1888,7 @@
           }
         }
 
-        // 4. Foreground prism constellation web + magnetic cursor threads
+        // 4. Foreground brass-obsidian constellation web + magnetic cursor threads
         const lightProjected = [];
         for (let i = 0; i < anchorStars.length; i++) {
           const s = anchorStars[i];
@@ -1838,19 +1911,19 @@
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(b.px, b.py);
-              ctx.strokeStyle = `rgba(29, 78, 216, ${alpha})`;
+              ctx.strokeStyle = `rgba(154, 102, 32, ${alpha})`;
               ctx.lineWidth = 0.9;
               ctx.stroke();
             }
           }
           if (pointer.x > 0) {
             const pd = Math.hypot(a.px - pointer.x, a.py - pointer.y);
-            if (pd < 185) {
-              const alpha = (1 - pd / 185) * 0.36;
+            if (pd < 190) {
+              const alpha = (1 - pd / 190) * 0.38;
               ctx.beginPath();
               ctx.moveTo(a.px, a.py);
               ctx.lineTo(pointer.x, pointer.y);
-              ctx.strokeStyle = `rgba(13, 148, 136, ${alpha})`;
+              ctx.strokeStyle = `rgba(154, 102, 32, ${alpha})`;
               ctx.lineWidth = 1.05;
               ctx.stroke();
             }
@@ -1869,7 +1942,7 @@
           }
         }
 
-        // 5. Daylight champagne-sapphire prism comet streak
+        // 5. Daylight burnished-brass comet streak
         if (!REDUCED_MOTION) {
           if (!meteor && frame >= nextMeteorFrame) {
             const startX = w * (0.22 + Math.random() * 0.65);
@@ -1897,20 +1970,20 @@
             const tailY = meteor.y - (meteor.vy / mag) * meteor.len;
 
             const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-            grad.addColorStop(0, `rgba(29, 78, 216, ${fade * 0.72})`);
-            grad.addColorStop(0.4, `rgba(13, 148, 136, ${fade * 0.38})`);
-            grad.addColorStop(1, "rgba(180, 120, 32, 0)");
+            grad.addColorStop(0, `rgba(154, 102, 32, ${fade * 0.80})`);
+            grad.addColorStop(0.42, `rgba(143, 61, 94, ${fade * 0.42})`);
+            grad.addColorStop(1, "rgba(28, 28, 34, 0)");
 
             ctx.beginPath();
             ctx.moveTo(meteor.x, meteor.y);
             ctx.lineTo(tailX, tailY);
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 1.7;
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.arc(meteor.x, meteor.y, 2, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(29, 78, 216, ${fade * 0.85})`;
+            ctx.arc(meteor.x, meteor.y, 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(154, 102, 32, ${fade * 0.92})`;
             ctx.fill();
 
             if (meteor.life >= meteor.maxLife) {
@@ -2078,9 +2151,9 @@
 
     if (state.route === "home") {
       startTypewriter();
-      bindTiltCard();
       initConstellationCanvas();
     }
+    bindTiltCards();
   }
 
   function renderApp() {
@@ -2270,6 +2343,45 @@
     });
   }
 
+  function initCursorAura() {
+    const aura = document.getElementById("cursorAura");
+    if (!aura || REDUCED_MOTION) return;
+    let tx = -500;
+    let ty = -500;
+    let ax = -500;
+    let ay = -500;
+    let active = false;
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!active) {
+          ax = tx;
+          ay = ty;
+          active = true;
+          aura.style.opacity = "1";
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener("pointerleave", () => {
+      active = false;
+      aura.style.opacity = "0";
+    });
+
+    function tick() {
+      if (active) {
+        ax += (tx - ax) * 0.12;
+        ay += (ty - ay) * 0.12;
+        aura.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
   /* ================= Bootstrap ================= */
   function init() {
     state.route = parseHashRoute();
@@ -2277,6 +2389,7 @@
     bindEvents();
     bindGlobalSpotlight();
     bindScrollEffects();
+    initCursorAura();
     initBgCanvas();
   }
 

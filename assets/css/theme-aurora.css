@@ -1,58 +1,72 @@
 /* ==========================================================================
-   Theme 03: Cosmic Night & Daylight Observatory
-   深色 = 深邃宇宙夜空 | 浅色 = 护眼晨曦天文台（旋转星盘 + 晨曦极光 + 水晶磨砂）
-   保留 theme-alfolio.css 与 theme-bento.css，随时可自由切换。
+   Theme 03 (2027 Edition): Obsidian Titanium Gold & Alabaster Brass Prism
+   深色 = 黑曜钛金深空宇宙 | 浅色 = 雕塑暖玉黄铜浑天仪 × 液态光学玻璃
+   彻底告别过时蓝紫配色，采用高质感建筑级中性底色 + 金属香槟金 + 光学棱镜色散。
    ========================================================================== */
 
 :root {
-  /* Light Mode — Eye-Friendly Dawn Observatory & Frosted Crystal (护眼不刺眼，同时极具层次与光感) */
-  --bg: #d9e3ec;
-  --surface: rgba(246, 249, 252, 0.56);
-  --surface-solid: #eef3f7;
-  --surface-subtle: rgba(224, 234, 243, 0.58);
-  --surface-nav: rgba(240, 245, 250, 0.68);
-  --border: rgba(29, 78, 216, 0.16);
-  --border-strong: rgba(29, 78, 216, 0.34);
-  --inner-highlight: rgba(255, 255, 255, 0.88);
+  /* Light Mode — Sculpted Warm Alabaster Stone & Liquid Crystal Glass (护眼高级，无蓝无刺眼白) */
+  --bg: #e5e1d8;
+  --surface: rgba(250, 248, 243, 0.62);
+  --surface-solid: #f4f1ea;
+  --surface-subtle: rgba(226, 220, 210, 0.64);
+  --surface-nav: rgba(245, 242, 235, 0.74);
+  --border: rgba(24, 24, 27, 0.12);
+  --border-strong: rgba(24, 24, 27, 0.26);
+  --inner-highlight: rgba(255, 255, 255, 0.90);
 
-  --text: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #526277;
+  --text: #141416;
+  --text-secondary: #34343a;
+  --text-muted: #65646c;
 
-  /* Rich Jewel-Tone Daylight Prismatic Accents (Sapphire -> Emerald Teal -> Twilight Violet) */
-  --accent: #1d4ed8;
-  --accent-2: #0d9488;
-  --accent-3: #7c3aed;
-  --accent-soft: rgba(29, 78, 216, 0.11);
-  --accent-text: #1e40af;
-  --accent-on-primary: #ffffff;
+  /* 2027 Luxury Daylight Palette: Obsidian Ink + Burnished Brass Gold + Optical Prism */
+  --accent: #9a6620;
+  --accent-2: #c58b3a;
+  --accent-3: #8c4a6b;
+  --accent-soft: rgba(154, 102, 32, 0.12);
+  --accent-text: #7c4f13;
+  --accent-on-primary: #faf8f3;
 
-  /* Vivid Prismatic Spotlight Glow on Frosted Crystal Cards */
-  --spot-fill: rgba(29, 78, 216, 0.13);
-  --spot-border: rgba(29, 78, 216, 0.88);
-  --spot-border-2: rgba(13, 148, 136, 0.78);
+  /* Primary Button & Hero Gradient */
+  --btn-grad: linear-gradient(135deg, #1c1b1f 0%, #3a2e20 55%, #8a5a1b 100%);
+  --name-grad: linear-gradient(125deg, #111113 15%, #6e4714 62%, #b87e2e 100%);
 
-  /* Flowing Daylight Aurora Orbs (Glacier Blue + Jade Mint + Champagne Violet) */
-  --orb-1: rgba(37, 99, 235, 0.28);
-  --orb-2: rgba(13, 148, 136, 0.26);
-  --orb-3: rgba(139, 92, 246, 0.22);
+  /* Vivid 2px Chromatic Optical Rim & Specular Glass Reflection */
+  --spot-fill: rgba(197, 139, 58, 0.16);
+  --spot-glare: rgba(255, 255, 255, 0.58);
+  --rim-1: rgba(186, 126, 40, 0.95);
+  --rim-2: rgba(184, 92, 132, 0.72);
+  --rim-3: rgba(52, 140, 128, 0.68);
 
-  /* High-Contrast Jewel Node Palette (Light Mode) */
-  --node-field: #1d4ed8;
-  --node-paper: #6d28d9;
-  --node-data: #0f766e;
-  --node-code: #b45309;
-  --node-resource: #be123c;
+  /* Nav Liquid Hover Pill & Cursor Aura */
+  --nav-hover-bg: rgba(154, 102, 32, 0.14);
+  --nav-hover-border: rgba(154, 102, 32, 0.34);
+  --nav-active-bg: #17171a;
+  --nav-active-text: #f7f4ec;
+  --aura-1: rgba(186, 126, 40, 0.16);
+  --aura-2: rgba(140, 74, 107, 0.08);
 
-  --radius-card: 20px;
+  /* Warm Architectural Ambient Orbs */
+  --orb-1: rgba(196, 146, 72, 0.20);
+  --orb-2: rgba(168, 126, 148, 0.14);
+  --orb-3: rgba(114, 152, 142, 0.15);
+
+  /* Refined Jewel Node Palette (Light) */
+  --node-field: #1c1c21;
+  --node-paper: #9a6620;
+  --node-data: #1f6f63;
+  --node-code: #8f3d5e;
+  --node-resource: #5b4b8a;
+
+  --radius-card: 22px;
   --radius-md: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 6px 24px rgba(15, 30, 60, 0.065), 0 1px 2px rgba(15, 30, 60, 0.04);
-  --shadow-card-hover: 0 16px 40px rgba(29, 78, 216, 0.13);
-  --shadow-nav: 0 10px 32px rgba(15, 30, 60, 0.10);
-  --shadow-modal: 0 28px 68px rgba(15, 30, 60, 0.22);
+  --shadow-card: 0 4px 20px rgba(20, 18, 14, 0.05), 0 1px 2px rgba(20, 18, 14, 0.04);
+  --shadow-card-hover: 0 22px 48px rgba(40, 30, 15, 0.14), 0 0 28px rgba(186, 126, 40, 0.16);
+  --shadow-nav: 0 12px 34px rgba(20, 18, 14, 0.10);
+  --shadow-modal: 0 28px 72px rgba(20, 18, 14, 0.24);
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -61,69 +75,85 @@
 }
 
 html[data-theme="dark"] {
-  /* Dark Mode — Deep Cosmic Void & Nebula Aurora (深邃宇宙星空) */
-  --bg: #02040d;
-  --surface: rgba(10, 16, 34, 0.56);
-  --surface-solid: #0a1022;
-  --surface-subtle: rgba(16, 25, 50, 0.60);
-  --surface-nav: rgba(7, 11, 25, 0.74);
-  --border: rgba(148, 163, 184, 0.15);
-  --border-strong: rgba(148, 163, 184, 0.30);
-  --inner-highlight: rgba(255, 255, 255, 0.06);
+  /* Dark Mode — Obsidian Titanium & Liquid Champagne Gold / Chromatic Prism (2027 顶级黑曜钛金宇宙) */
+  --bg: #030305;
+  --surface: rgba(14, 14, 18, 0.56);
+  --surface-solid: #0f0f13;
+  --surface-subtle: rgba(24, 24, 30, 0.66);
+  --surface-nav: rgba(12, 12, 16, 0.72);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(245, 208, 138, 0.34);
+  --inner-highlight: rgba(255, 255, 255, 0.11);
 
-  --text: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text: #f5f5f7;
+  --text-secondary: #c8c8d0;
+  --text-muted: #8a8a96;
 
-  --accent: #7c8cff;
-  --accent-2: #38bdf8;
-  --accent-3: #b78bfa;
-  --accent-soft: rgba(124, 140, 255, 0.15);
-  --accent-text: #a5b4fc;
-  --accent-on-primary: #ffffff;
+  /* 2027 Luxury Dark Accents: Liquid Champagne Gold + Burnished Rose + Platinum Silver */
+  --accent: #e9c47c;
+  --accent-2: #d89b56;
+  --accent-3: #d294b4;
+  --accent-soft: rgba(233, 196, 124, 0.14);
+  --accent-text: #f3d79e;
+  --accent-on-primary: #0a0a0c;
 
-  --spot-fill: rgba(124, 140, 255, 0.14);
-  --spot-border: rgba(124, 140, 255, 0.86);
-  --spot-border-2: rgba(56, 189, 248, 0.66);
+  /* Primary Button & Hero Gradient */
+  --btn-grad: linear-gradient(135deg, #f8e7be 0%, #e7bd72 52%, #cf9046 100%);
+  --name-grad: linear-gradient(125deg, #ffffff 22%, #f4d89e 68%, #d69854 100%);
 
-  /* Deep Nebula Glow Layers */
-  --orb-1: rgba(67, 56, 202, 0.24);
-  --orb-2: rgba(14, 116, 144, 0.20);
-  --orb-3: rgba(109, 40, 217, 0.16);
+  /* Vivid 2px Chromatic Optical Prism Border & Liquid Glass Specular Glare */
+  --spot-fill: rgba(233, 196, 124, 0.14);
+  --spot-glare: rgba(255, 248, 232, 0.18);
+  --rim-1: rgba(247, 217, 148, 0.98);
+  --rim-2: rgba(218, 136, 178, 0.78);
+  --rim-3: rgba(122, 214, 200, 0.72);
 
-  /* Luminous Star Node Palette (Dark Mode) */
-  --node-field: #38bdf8;
-  --node-paper: #a78bfa;
-  --node-data: #34d399;
-  --node-code: #fbbf24;
-  --node-resource: #fb7185;
+  /* Nav Liquid Hover Pill & Cursor Aura */
+  --nav-hover-bg: rgba(233, 196, 124, 0.15);
+  --nav-hover-border: rgba(233, 196, 124, 0.42);
+  --nav-active-bg: linear-gradient(135deg, rgba(245, 214, 148, 0.24), rgba(210, 148, 180, 0.16));
+  --nav-active-text: #fae5b8;
+  --aura-1: rgba(233, 196, 124, 0.14);
+  --aura-2: rgba(210, 148, 180, 0.08);
 
-  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.44);
-  --shadow-card-hover: 0 18px 48px rgba(0, 0, 0, 0.62);
-  --shadow-nav: 0 14px 40px rgba(0, 0, 0, 0.56);
-  --shadow-modal: 0 32px 84px rgba(0, 0, 0, 0.78);
+  /* Subtle Warm Gold / Rose-Bronze / Jade Deep-Space Nebula */
+  --orb-1: rgba(186, 134, 58, 0.17);
+  --orb-2: rgba(142, 76, 118, 0.15);
+  --orb-3: rgba(54, 124, 118, 0.12);
+
+  /* Luminous Celestial Node Palette (Dark) */
+  --node-field: #f5d48e;
+  --node-paper: #e59eb8;
+  --node-data: #6ee7c8;
+  --node-code: #e2e8f0;
+  --node-resource: #c4a7f7;
+
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, 0.50);
+  --shadow-card-hover: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 34px rgba(233, 196, 124, 0.15);
+  --shadow-nav: 0 16px 46px rgba(0, 0, 0, 0.65);
+  --shadow-modal: 0 34px 90px rgba(0, 0, 0, 0.85);
 }
 
 body {
   background-color: var(--bg);
 }
 
-/* Deep Space Subtle Radial Vignette & Milky Way Band in Dark Mode */
+/* Deep Obsidian Void Cosmos with Warm Stardust Nebula (Dark Mode) */
 html[data-theme="dark"] body {
   background-image:
-    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(30, 41, 88, 0.42), transparent 65%),
-    radial-gradient(ellipse 75% 45% at 85% 95%, rgba(15, 52, 96, 0.28), transparent 60%),
-    linear-gradient(128deg, #02040d 0%, #050a1b 48%, #040714 100%);
+    radial-gradient(ellipse 85% 55% at 50% -8%, rgba(68, 52, 34, 0.28), transparent 65%),
+    radial-gradient(ellipse 70% 45% at 88% 92%, rgba(64, 34, 56, 0.22), transparent 60%),
+    linear-gradient(135deg, #020204 0%, #07070b 52%, #040407 100%);
   background-attachment: fixed;
 }
 
-/* Eye-Friendly Dawn Observatory Sky Gradient in Light Mode (Soft Misty Horizon, Zero Stark White) */
+/* Sculpted Warm Alabaster Architectural Horizon (Light Mode — Zero Glare, Zero Cheap Blue) */
 html[data-theme="light"] body {
   background-image:
-    radial-gradient(ellipse 85% 58% at 15% -5%, rgba(147, 197, 253, 0.34), transparent 62%),
-    radial-gradient(ellipse 75% 52% at 88% 12%, rgba(153, 246, 228, 0.30), transparent 58%),
-    radial-gradient(ellipse 70% 50% at 52% 100%, rgba(221, 214, 254, 0.28), transparent 60%),
-    linear-gradient(135deg, #dce4ec 0%, #e4e6e2 48%, #d7e3e4 100%);
+    radial-gradient(ellipse 80% 55% at 15% -5%, rgba(219, 194, 152, 0.34), transparent 62%),
+    radial-gradient(ellipse 75% 50% at 88% 12%, rgba(204, 186, 194, 0.26), transparent 58%),
+    radial-gradient(ellipse 70% 50% at 48% 100%, rgba(182, 198, 192, 0.26), transparent 60%),
+    linear-gradient(135deg, #e7e3da 0%, #dfdcd3 50%, #e4dfd5 100%);
   background-attachment: fixed;
 }
 
@@ -138,7 +168,7 @@ html[data-theme="light"] body {
   z-index: 9999;
 }
 
-/* Flowing Cosmic Nebula / Dawn Aurora Orbs */
+/* Flowing Ambient Nebula / Warm Prism Orbs */
 .aurora-bg {
   position: fixed;
   inset: 0;
@@ -150,22 +180,22 @@ html[data-theme="light"] body {
 .aurora-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(105px);
+  filter: blur(115px);
   will-change: transform;
 }
 
 .aurora-orb-1 {
-  width: 640px;
-  height: 640px;
-  top: -210px;
+  width: 660px;
+  height: 660px;
+  top: -220px;
   left: -140px;
   background: radial-gradient(circle, var(--orb-1), transparent 70%);
   animation: orbDrift1 18s ease-in-out infinite;
 }
 
 .aurora-orb-2 {
-  width: 580px;
-  height: 580px;
+  width: 600px;
+  height: 600px;
   top: -120px;
   right: -150px;
   background: radial-gradient(circle, var(--orb-2), transparent 70%);
@@ -173,9 +203,9 @@ html[data-theme="light"] body {
 }
 
 .aurora-orb-3 {
-  width: 540px;
-  height: 540px;
-  bottom: -200px;
+  width: 560px;
+  height: 560px;
+  bottom: -210px;
   left: 30%;
   background: radial-gradient(circle, var(--orb-3), transparent 70%);
   animation: orbDrift3 25s ease-in-out infinite;
@@ -205,8 +235,25 @@ html[data-theme="light"] body {
   pointer-events: none;
 }
 
+/* Global Inertia-Lerped Luminous Cursor Aura */
+.cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  margin-top: -260px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(circle, var(--aura-1) 0%, var(--aura-2) 38%, transparent 70%);
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .aurora-orb {
-    animation: none;
-  }
+  .aurora-orb { animation: none; }
+  .cursor-aura { display: none; }
 }
