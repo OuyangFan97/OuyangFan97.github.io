@@ -101,25 +101,25 @@ html[data-theme="dark"] {
   --btn-grad: linear-gradient(135deg, #f8e7be 0%, #e7bd72 52%, #cf9046 100%);
   --name-grad: linear-gradient(125deg, #ffffff 22%, #f4d89e 68%, #d69854 100%);
 
-  /* Vivid 2px Chromatic Optical Prism Border & Liquid Glass Specular Glare */
-  --spot-fill: rgba(233, 196, 124, 0.14);
-  --spot-glare: rgba(255, 248, 232, 0.18);
-  --rim-1: rgba(247, 217, 148, 0.98);
-  --rim-2: rgba(218, 136, 178, 0.78);
-  --rim-3: rgba(122, 214, 200, 0.72);
+  /* Refined Jewelry-Grade 2px Rim & Subtle Specular Sheen (No Harsh Flashlight Glare) */
+  --spot-fill: rgba(233, 196, 124, 0.06);
+  --spot-glare: rgba(255, 248, 232, 0.055);
+  --rim-1: rgba(243, 212, 145, 0.74);
+  --rim-2: rgba(212, 140, 176, 0.44);
+  --rim-3: rgba(122, 200, 190, 0.36);
 
-  /* Nav Liquid Hover Pill & Cursor Aura */
-  --nav-hover-bg: rgba(233, 196, 124, 0.15);
-  --nav-hover-border: rgba(233, 196, 124, 0.42);
-  --nav-active-bg: linear-gradient(135deg, rgba(245, 214, 148, 0.24), rgba(210, 148, 180, 0.16));
+  /* Nav Liquid Hover Pill & Subtle Whisper Cursor Aura */
+  --nav-hover-bg: rgba(233, 196, 124, 0.13);
+  --nav-hover-border: rgba(233, 196, 124, 0.34);
+  --nav-active-bg: linear-gradient(135deg, rgba(245, 214, 148, 0.22), rgba(210, 148, 180, 0.14));
   --nav-active-text: #fae5b8;
-  --aura-1: rgba(233, 196, 124, 0.14);
-  --aura-2: rgba(210, 148, 180, 0.08);
+  --aura-1: rgba(233, 196, 124, 0.055);
+  --aura-2: rgba(210, 148, 180, 0.024);
 
-  /* Subtle Warm Gold / Rose-Bronze / Jade Deep-Space Nebula */
-  --orb-1: rgba(186, 134, 58, 0.17);
-  --orb-2: rgba(142, 76, 118, 0.15);
-  --orb-3: rgba(54, 124, 118, 0.12);
+  /* Velvet Deep-Space Nebula (Calm & Non-Glaring) */
+  --orb-1: rgba(186, 134, 58, 0.12);
+  --orb-2: rgba(142, 76, 118, 0.10);
+  --orb-3: rgba(54, 124, 118, 0.08);
 
   /* Luminous Celestial Node Palette (Dark) */
   --node-field: #f5d48e;
@@ -129,7 +129,7 @@ html[data-theme="dark"] {
   --node-resource: #c4a7f7;
 
   --shadow-card: 0 10px 34px rgba(0, 0, 0, 0.50);
-  --shadow-card-hover: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 34px rgba(233, 196, 124, 0.15);
+  --shadow-card-hover: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 18px rgba(233, 196, 124, 0.08);
   --shadow-nav: 0 16px 46px rgba(0, 0, 0, 0.65);
   --shadow-modal: 0 34px 90px rgba(0, 0, 0, 0.85);
 }
@@ -235,21 +235,21 @@ html[data-theme="light"] body {
   pointer-events: none;
 }
 
-/* Global Inertia-Lerped Luminous Cursor Aura */
+/* Global Inertia-Lerped Luminous Cursor Aura (Compact & Gentle) */
 .cursor-aura {
   position: fixed;
   top: 0;
   left: 0;
-  width: 520px;
-  height: 520px;
-  margin-left: -260px;
-  margin-top: -260px;
+  width: 280px;
+  height: 280px;
+  margin-left: -140px;
+  margin-top: -140px;
   border-radius: 999px;
   pointer-events: none;
   z-index: 0;
   opacity: 0;
   transition: opacity 320ms ease;
-  background: radial-gradient(circle, var(--aura-1) 0%, var(--aura-2) 38%, transparent 70%);
+  background: radial-gradient(circle, var(--aura-1) 0%, var(--aura-2) 42%, transparent 72%);
   will-change: transform;
 }
 

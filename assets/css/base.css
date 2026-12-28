@@ -344,7 +344,7 @@ button {
     border-color 220ms ease;
 }
 
-/* Layer 1: Vivid Liquid-Glass Specular Glare Tracking Cursor Inside Card */
+/* Layer 1: Subtle Liquid-Glass Specular Glare Tracking Cursor Inside Card */
 .spot-card::before {
   content: "";
   position: absolute;
@@ -355,33 +355,33 @@ button {
   transition: opacity 240ms ease;
   background:
     radial-gradient(
-      220px circle at var(--mx, -500px) var(--my, -500px),
+      130px circle at var(--mx, -500px) var(--my, -500px),
       var(--spot-glare),
-      transparent 60%
+      transparent 62%
     ),
     radial-gradient(
-      420px circle at var(--mx, -500px) var(--my, -500px),
+      240px circle at var(--mx, -500px) var(--my, -500px),
       var(--spot-fill),
       transparent 72%
     );
 }
 
-/* Layer 2: Unmistakable 2px Chromatic Optical Prism Border Beam */
+/* Layer 2: Crisp Tight 2px Chromatic Optical Rim Beam */
 .spot-card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 2px;
+  padding: 1.5px;
   pointer-events: none;
   opacity: var(--spot-opacity, 0);
   transition: opacity 220ms ease;
   background: radial-gradient(
-    280px circle at var(--mx, -500px) var(--my, -500px),
+    180px circle at var(--mx, -500px) var(--my, -500px),
     var(--rim-1) 0%,
-    var(--rim-2) 38%,
-    var(--rim-3) 62%,
-    transparent 82%
+    var(--rim-2) 42%,
+    var(--rim-3) 68%,
+    transparent 86%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
