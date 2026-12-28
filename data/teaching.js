@@ -6,34 +6,19 @@ window.SITE_DATA = window.SITE_DATA || {};
 
 window.SITE_DATA.teaching = [
   {
-    id: "econ-602",
-    code: "ECON 602",
-    level: "Ph.D. Core",
+    id: "econ-101-sample",
+    code: "ECON 101",
+    level: "Sample Course",
     term: "Fall 2026",
-    institution: "Your University",
-    title: "Applied Econometrics & Causal Inference",
+    institution: "Department of Economics (Placeholder)",
+    title: "Introduction to Empirical Economics and Data Analysis",
     description:
-      "系统讲授面板数据因果识别、交错双重差分（Staggered DID）、合成控制法、工具变量与高维固定效应，配合 Stata / R 实证复现课。",
-    topics: ["Panel & FE", "Staggered DID", "IV & Shift-Share", "Synthetic Control"],
+      "这是一门用于展示 Teaching 板块排版效果的虚构示例课程（占位内容，非真实授课记录）。涵盖基础计量分析、数据清洗与实证复现入门，后续可直接修改 data/teaching.js 替换为你的真实课程或助教经历。",
+    topics: ["Data Analysis", "Regression Basics", "Causal Inference", "Replication"],
     links: [
-      { label: "Syllabus (PDF)", url: "files/teaching/econ602-syllabus.pdf", type: "primary" },
-      { label: "Lecture Slides", url: "files/teaching/econ602-slides.pdf" },
-      { label: "Lab Code", url: "#code" }
-    ]
-  },
-  {
-    id: "econ-415",
-    code: "ECON 415",
-    level: "Undergraduate",
-    term: "Spring 2026",
-    institution: "Your University",
-    title: "Public Economics and Fiscal Policy",
-    description:
-      "讲授税收归宿、政府间财政转移支付、社会保障体系与地方公共品供给，结合经典文献与最新实证案例进行课堂讨论。",
-    topics: ["Tax Incidence", "Fiscal Federalism", "Social Insurance", "Public Goods"],
-    links: [
-      { label: "Syllabus (PDF)", url: "files/teaching/econ415-syllabus.pdf", type: "primary" },
-      { label: "Reading List", url: "#resources" }
+      // 上传教学大纲或讲义后取消注释并替换为真实路径：
+      // { label: "Syllabus (PDF)", url: "files/teaching/syllabus.pdf", type: "primary" },
+      // { label: "Lecture Notes", url: "files/teaching/notes.pdf" }
     ]
   }
 ];

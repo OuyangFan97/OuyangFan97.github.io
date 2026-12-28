@@ -8,13 +8,13 @@
   "use strict";
 
   const NAV_ITEMS = [
-    { id: "home", label: "about" },
-    { id: "research", label: "research" },
-    { id: "teaching", label: "teaching" },
-    { id: "data", label: "data" },
-    { id: "code", label: "code" },
-    { id: "resources", label: "resources" },
-    { id: "cv", label: "cv" }
+    { id: "home", label: "About" },
+    { id: "research", label: "Research" },
+    { id: "teaching", label: "Teaching" },
+    { id: "data", label: "Data" },
+    { id: "code", label: "Code" },
+    { id: "resources", label: "Resources" },
+    { id: "cv", label: "CV" }
   ];
 
   const VALID_ROUTES = new Set(NAV_ITEMS.map((i) => i.id));
@@ -311,7 +311,7 @@
         ? `
           <section class="af-section">
             <div class="af-section-head">
-              <h2 class="af-h2">news</h2>
+              <h2 class="af-h2">News</h2>
             </div>
             <table class="af-news-table">
               <tbody>
@@ -376,8 +376,8 @@
       <!-- Selected Publications -->
       <section class="af-section">
         <div class="af-section-head">
-          <h2 class="af-h2">selected publications</h2>
-          <a class="af-more-link" href="#research">view all (${research.length}) →</a>
+          <h2 class="af-h2">Selected Publications</h2>
+          <a class="af-more-link" href="#research">View all (${research.length}) →</a>
         </div>
         <div class="af-bib-list">
           ${
@@ -391,7 +391,7 @@
       <!-- Minimal Directory for Data, Code, Teaching & Resources -->
       <section class="af-section">
         <div class="af-section-head">
-          <h2 class="af-h2">data, code, teaching & resources</h2>
+          <h2 class="af-h2">Data, Code, Teaching & Resources</h2>
         </div>
         <div class="af-explore-grid">
           <div class="af-explore-block" data-route="data">
@@ -413,7 +413,7 @@
           <div class="af-explore-block" data-route="teaching">
             <div class="af-explore-top">
               <span class="af-explore-title">Teaching · 教学课程</span>
-              <span class="af-explore-count">${teaching.length} courses →</span>
+              <span class="af-explore-count">${teaching.length} ${teaching.length === 1 ? "course" : "courses"} →</span>
             </div>
             <div class="af-explore-sub">${teaching[0] ? `${esc(teaching[0].code)} · ${esc(teaching[0].title)}` : "课程大纲、讲义与课堂实验代码。"}</div>
           </div>
@@ -464,7 +464,7 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">publications & research</h1>
+          <h1 class="page-title">Publications & Research</h1>
           <p class="page-subtitle">论文与工作论文目录，支持按类别筛选、搜索、展开摘要与一键复制 BibTeX。</p>
         </div>
         <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${research.length}</span>
@@ -500,10 +500,10 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">teaching</h1>
+          <h1 class="page-title">Teaching</h1>
           <p class="page-subtitle">课程列表、教学大纲（Syllabus）、公开讲义与配套课堂实验代码。</p>
         </div>
-        <span class="font-mono text-muted" style="font-size:0.84rem;">${teaching.length} courses</span>
+        <span class="font-mono text-muted" style="font-size:0.84rem;">${teaching.length} ${teaching.length === 1 ? "course" : "courses"}</span>
       </div>
 
       <div class="stack-list">
@@ -555,7 +555,7 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">data</h1>
+          <h1 class="page-title">Data</h1>
           <p class="page-subtitle">独立公开数据集目录、版本与统计口径文档（大文件托管于 Zenodo / Dataverse / OSF，在此集中索引）。</p>
         </div>
         <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${datasets.length}</span>
@@ -628,7 +628,7 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">code & repositories</h1>
+          <h1 class="page-title">Code & Repositories</h1>
           <p class="page-subtitle">与数据集独立呈现：开源工具包、数值求解器与论文一键复现代码仓库。</p>
         </div>
         <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${code.length}</span>
@@ -703,7 +703,7 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">resources</h1>
+          <h1 class="page-title">Resources</h1>
           <p class="page-subtitle">搜集整理的文献精读清单、方法笔记、公开数据库索引与科研工具模板。</p>
         </div>
         <span class="font-mono text-muted" style="font-size:0.84rem;">${filtered.length} / ${resources.length}</span>
@@ -755,7 +755,7 @@
     return `
       <div class="page-header">
         <div>
-          <h1 class="page-title">cv</h1>
+          <h1 class="page-title">CV</h1>
           <p class="page-subtitle">
             ${esc(cv.updated || "")}${cv.pdfUrl ? ` · 固定直链路径：<span class="font-mono">${esc(cv.pdfUrl)}</span>` : ""}
           </p>
