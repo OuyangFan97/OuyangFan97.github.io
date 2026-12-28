@@ -1682,20 +1682,20 @@
         ctx.restore();
 
         // 2. Precision Rotating Celestial Astrolabe Orbital Rings (3D Mouse Parallax)
-        const cx = w * 0.74 - pointer.sx * 26;
-        const cy = h * 0.28 - pointer.sy * 20;
-        const baseR = Math.min(w, h) * 0.28;
-        const rot = REDUCED_MOTION ? 0.4 : frame * 0.0014;
+        const cx = w * 0.80 - pointer.sx * 28;
+        const cy = h * 0.24 - pointer.sy * 22;
+        const baseR = Math.min(w, h) * 0.30;
+        const rot = REDUCED_MOTION ? 0.4 : frame * 0.0016;
 
         ctx.save();
         ctx.translate(cx, cy);
 
         // Outer compass tick ring
-        const outerR = baseR * 1.48;
+        const outerR = baseR * 1.55;
         ctx.beginPath();
         ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(29, 78, 216, 0.14)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.24)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         // Fine astronomical degree ticks on outer ring
@@ -1704,13 +1704,13 @@
         for (let deg = 0; deg < 72; deg++) {
           const a = (deg / 72) * Math.PI * 2;
           const major = deg % 6 === 0;
-          const r1 = outerR - (major ? 7 : 3.5);
-          const r2 = outerR + (major ? 3 : 0);
+          const r1 = outerR - (major ? 9 : 4);
+          const r2 = outerR + (major ? 4 : 0);
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
           ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-          ctx.strokeStyle = major ? "rgba(180, 120, 32, 0.34)" : "rgba(29, 78, 216, 0.15)";
-          ctx.lineWidth = major ? 1.2 : 0.8;
+          ctx.strokeStyle = major ? "rgba(180, 120, 32, 0.48)" : "rgba(29, 78, 216, 0.22)";
+          ctx.lineWidth = major ? 1.4 : 0.9;
           ctx.stroke();
         }
         ctx.restore();
@@ -1719,62 +1719,63 @@
         ctx.save();
         ctx.rotate(-0.36 + rot * 0.22);
         ctx.beginPath();
-        ctx.ellipse(0, 0, baseR * 1.28, baseR * 0.52, 0, 0, Math.PI * 2);
-        ctx.setLineDash([4, 6]);
-        ctx.strokeStyle = "rgba(13, 148, 136, 0.26)";
-        ctx.lineWidth = 1.1;
+        ctx.ellipse(0, 0, baseR * 1.32, baseR * 0.54, 0, 0, Math.PI * 2);
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = "rgba(13, 148, 136, 0.38)";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.setLineDash([]);
 
         const orbA1 = rot * 2.1;
-        const ox1 = Math.cos(orbA1) * baseR * 1.28;
-        const oy1 = Math.sin(orbA1) * baseR * 0.52;
+        const ox1 = Math.cos(orbA1) * baseR * 1.32;
+        const oy1 = Math.sin(orbA1) * baseR * 0.54;
         ctx.beginPath();
-        ctx.arc(ox1, oy1, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.18)";
+        ctx.arc(ox1, oy1, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(13, 148, 136, 0.24)";
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(ox1, oy1, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.85)";
+        ctx.arc(ox1, oy1, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(13, 148, 136, 0.95)";
         ctx.fill();
+        drawStarGlint(ox1, oy1, 10, "rgba(13, 148, 136, 0.5)");
         ctx.restore();
 
         // Inner counter-rotating orbit ring + sapphire & brass orbiting nodes
-        const innerR = baseR * 0.82;
+        const innerR = baseR * 0.84;
         ctx.beginPath();
         ctx.arc(0, 0, innerR, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(109, 40, 217, 0.18)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(109, 40, 217, 0.28)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         const orbA2 = -rot * 1.6 + 1.1;
         const ox2 = Math.cos(orbA2) * innerR;
         const oy2 = Math.sin(orbA2) * innerR;
         ctx.beginPath();
-        ctx.arc(ox2, oy2, 9, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(29, 78, 216, 0.16)";
+        ctx.arc(ox2, oy2, 11, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(29, 78, 216, 0.22)";
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(ox2, oy2, 3.4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(29, 78, 216, 0.88)";
+        ctx.arc(ox2, oy2, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(29, 78, 216, 0.95)";
         ctx.fill();
-        drawStarGlint(ox2, oy2, 9, "rgba(29, 78, 216, 0.42)");
+        drawStarGlint(ox2, oy2, 11, "rgba(29, 78, 216, 0.55)");
 
         // Secondary tilted brass orbital arc (bottom-left counterpoint)
         ctx.restore();
         ctx.save();
-        ctx.translate(w * 0.14 - pointer.sx * 16, h * 0.78 - pointer.sy * 12);
+        ctx.translate(w * 0.12 - pointer.sx * 18, h * 0.78 - pointer.sy * 14);
         ctx.rotate(0.45 - rot * 0.18);
         ctx.beginPath();
-        ctx.arc(0, 0, baseR * 0.92, -0.6, 2.5);
-        ctx.strokeStyle = "rgba(180, 120, 32, 0.22)";
-        ctx.lineWidth = 1.1;
+        ctx.arc(0, 0, baseR * 0.98, -0.6, 2.5);
+        ctx.strokeStyle = "rgba(180, 120, 32, 0.34)";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(0, 0, baseR * 0.62, 0.2, 3.8);
-        ctx.setLineDash([3, 7]);
-        ctx.strokeStyle = "rgba(29, 78, 216, 0.18)";
-        ctx.lineWidth = 1;
+        ctx.arc(0, 0, baseR * 0.66, 0.2, 3.8);
+        ctx.setLineDash([4, 7]);
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.28)";
+        ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.restore();
 

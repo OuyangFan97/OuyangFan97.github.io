@@ -6,14 +6,14 @@
 
 :root {
   /* Light Mode — Eye-Friendly Dawn Observatory & Frosted Crystal (护眼不刺眼，同时极具层次与光感) */
-  --bg: #dfe6ec;
-  --surface: rgba(245, 247, 249, 0.66);
-  --surface-solid: #eef2f5;
-  --surface-subtle: rgba(226, 234, 241, 0.62);
-  --surface-nav: rgba(240, 244, 248, 0.74);
-  --border: rgba(30, 58, 108, 0.14);
-  --border-strong: rgba(30, 58, 108, 0.28);
-  --inner-highlight: rgba(255, 255, 255, 0.82);
+  --bg: #d9e3ec;
+  --surface: rgba(246, 249, 252, 0.56);
+  --surface-solid: #eef3f7;
+  --surface-subtle: rgba(224, 234, 243, 0.58);
+  --surface-nav: rgba(240, 245, 250, 0.68);
+  --border: rgba(29, 78, 216, 0.16);
+  --border-strong: rgba(29, 78, 216, 0.34);
+  --inner-highlight: rgba(255, 255, 255, 0.88);
 
   --text: #0f172a;
   --text-secondary: #334155;
@@ -33,9 +33,9 @@
   --spot-border-2: rgba(13, 148, 136, 0.78);
 
   /* Flowing Daylight Aurora Orbs (Glacier Blue + Jade Mint + Champagne Violet) */
-  --orb-1: rgba(37, 99, 235, 0.22);
-  --orb-2: rgba(13, 148, 136, 0.20);
-  --orb-3: rgba(139, 92, 246, 0.16);
+  --orb-1: rgba(37, 99, 235, 0.28);
+  --orb-2: rgba(13, 148, 136, 0.26);
+  --orb-3: rgba(139, 92, 246, 0.22);
 
   /* High-Contrast Jewel Node Palette (Light Mode) */
   --node-field: #1d4ed8;
